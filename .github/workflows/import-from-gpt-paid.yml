@@ -13,20 +13,26 @@ jobs:
   import:
     runs-on: ubuntu-latest
     steps:
-      - name: Mirror gpt-paid into this repository, latest branch as main
+      - name: Copy latest gpt-paid files into this repository main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git clone --mirror https://github.com/meforsites-sys/gpt-paid.git source.git
-          cd source.git
+          git clone --branch vocab-q3-original --single-branch https://github.com/meforsites-sys/gpt-paid.git source
           expected=c8ef9b9050acc576be9f9a620573cbc5466278d0
-          actual="$(git rev-parse refs/heads/vocab-q3-original)"
+          actual="$(git -C source rev-parse HEAD)"
           if [ "$actual" != "$expected" ]; then
-            echo "::error::Source latest branch moved: expected $expected, got $actual. Aborting unchecked transfer."
+            echo "::error::Source latest branch moved: expected $expected, got $actual."
             exit 1
           fi
-          remote="https://x-access-token:${GH_TOKEN}@github.com/meforsites-sys/6th-4units.git"
-          git push --force "$remote" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
-          git push --force "$remote" 'refs/heads/vocab-q3-original:refs/heads/main'
-          echo "Imported all branches and tags; main now points to $actual"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/meforsites-sys/6th-4units.git" target
+          cd target
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          find .github -mindepth 1 ! -path '.github/workflows' ! -path '.github/workflows/import-from-gpt-paid.yml' -exec rm -rf {} + 2>/dev/null || true
+          (cd ../source && tar --exclude=.git --exclude=.github/workflows/build-apk.yml -cf - .) | tar -xf -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import latest app files from gpt-paid v1.17"
+          git push origin main
+          echo "Imported latest app files; main is now based on $actual"
