@@ -1,0 +1,111 @@
+name: Build signed APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'app/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # نحتاج الوسوم والسجل الكامل لملاحظات الإصدار
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Restore release keystore
+        env:
+          KS_B64: ${{ secrets.E2027_KS_JKS_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::السر E2027_KS_JKS_B64 غير مضبوط — أضفه من Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > app/release-2027.jks
+          echo "keystore restored: $(wc -c < app/release-2027.jks) bytes"
+
+      - name: Build signed APK
+        env:
+          E2027_KS_PASS: ${{ secrets.E2027_KS_PASS }}
+          TEMP: /tmp
+        run: |
+          if [ -z "$E2027_KS_PASS" ]; then
+            echo "::error::السر E2027_KS_PASS غير مضبوط — أضفه من Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          python3 app/tools/build_apk_2027.py
+
+      - name: Extract version
+        id: ver
+        run: |
+          V=$(grep -oP "VERSION_NAME = '\K[^']+" app/tools/build_apk_2027.py)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Building version $V"
+
+      - name: Build release notes
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          CHANGELOG_FILE="CHANGELOG_${V}.md"
+          {
+            echo "# انكليزي السادس الإعدادي 2027 — v${V}"
+            echo
+            echo "## ما الجديد في هذا الإصدار"
+            echo
+            if [ -f "$CHANGELOG_FILE" ]; then
+              cat "$CHANGELOG_FILE"
+            else
+              LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+              if [ -n "$LAST_TAG" ]; then
+                git log "${LAST_TAG}..HEAD" --no-merges --pretty=format:'- %s' | grep -v '\[skip ci\]' || true
+              else
+                git log --max-count=15 --no-merges --pretty=format:'- %s' | grep -v '\[skip ci\]' || true
+              fi
+            fi
+            echo
+            echo
+            echo "---"
+            echo "📦 الحزمة موقَّعة (apksigner V3) ويعمل التطبيق دون إنترنت بالكامل."
+            echo "📲 التثبيت: فعّل «التثبيت من مصادر غير معروفة» ثم افتح ملف APK."
+          } > release_notes.md
+          cat release_notes.md
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-v${{ steps.ver.outputs.version }}
+          path: app/dist/*.apk
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: انكليزي السادس الاعدادي 2027 — v${{ steps.ver.outputs.version }}
+          body_path: release_notes.md
+          files: app/dist/*.apk
+          make_latest: true
+          fail_on_unmatched_files: true
+
+      - name: Commit the APK to app/dist on main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/dist
+          if git diff --cached --quiet; then
+            echo "No APK changes to commit"
+          else
+            git commit -m "Ship the signed v${{ steps.ver.outputs.version }} APK to app/dist [skip ci]"
+            git push origin main
+          fi
