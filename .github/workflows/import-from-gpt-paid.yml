@@ -1,0 +1,32 @@
+name: Import app from gpt-paid (one-time)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-from-gpt-paid.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror gpt-paid into this repository, latest branch as main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --mirror https://github.com/meforsites-sys/gpt-paid.git source.git
+          cd source.git
+          expected=c8ef9b9050acc576be9f9a620573cbc5466278d0
+          actual="$(git rev-parse refs/heads/vocab-q3-original)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Source latest branch moved: expected $expected, got $actual. Aborting unchecked transfer."
+            exit 1
+          fi
+          remote="https://x-access-token:${GH_TOKEN}@github.com/meforsites-sys/6th-4units.git"
+          git push --force "$remote" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          git push --force "$remote" 'refs/heads/vocab-q3-original:refs/heads/main'
+          echo "Imported all branches and tags; main now points to $actual"
