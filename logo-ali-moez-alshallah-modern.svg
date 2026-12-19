@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <defs>
+    <linearGradient id="modernNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2B4C"/>
+      <stop offset="100%" stop-color="#1D4E7A"/>
+    </linearGradient>
+    <linearGradient id="modernTeal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5BC0BE"/>
+      <stop offset="100%" stop-color="#2E8B8B"/>
+    </linearGradient>
+    <linearGradient id="modernGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#BF953F"/>
+    </linearGradient>
+    <filter id="modernShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0A1F3D" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="400" fill="#FFFFFF"/>
+
+  <!-- Decorative geometric elements -->
+  <circle cx="720" cy="60" r="80" fill="none" stroke="url(#modernTeal)" stroke-width="1" opacity="0.15"/>
+  <circle cx="720" cy="60" r="60" fill="none" stroke="url(#modernTeal)" stroke-width="1" opacity="0.2"/>
+  <circle cx="80" cy="340" r="100" fill="none" stroke="url(#modernNavy)" stroke-width="1" opacity="0.08"/>
+
+  <!-- ===== MONOGRAM ICON ===== -->
+  <g transform="translate(120, 200)" filter="url(#modernShadow)">
+    <!-- Hexagonal background -->
+    <path d="M0,-70 L60.6,-35 L60.6,35 L0,70 L-60.6,35 L-60.6,-35 Z" fill="url(#modernNavy)"/>
+    <path d="M0,-62 L53.7,-31 L53.7,31 L0,62 L-53.7,31 L-53.7,-31 Z" fill="none" stroke="url(#modernGold)" stroke-width="2"/>
+
+    <!-- Stylized "A" with book element -->
+    <path d="M-25,35 L0,-35 L25,35" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="-15" y1="10" x2="15" y2="10" stroke="url(#modernTeal)" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Book pages at base -->
+    <path d="M-30,42 Q-15,35 0,42 Q15,35 30,42" fill="none" stroke="url(#modernGold)" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- ===== TEXT CONTENT ===== -->
+  <!-- Arabic name -->
+  <text x="220" y="185" font-family="'Segoe UI', 'Traditional Arabic', 'Arabic Typesetting', Arial, sans-serif" font-size="44" font-weight="bold" fill="url(#modernNavy)">علي معز الشلاه</text>
+
+  <!-- Gold accent line -->
+  <rect x="220" y="210" width="120" height="3" fill="url(#modernGold)" rx="1.5"/>
+
+  <!-- English name -->
+  <text x="220" y="255" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="bold" fill="url(#modernNavy)" letter-spacing="3">ALI MOEZ ABAAS</text>
+
+  <!-- Subtitle with English badge -->
+  <g transform="translate(220, 275)">
+    <rect x="0" y="0" width="165" height="28" rx="14" fill="url(#modernTeal)"/>
+    <text x="82.5" y="19" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" letter-spacing="2">ENGLISH LANGUAGE</text>
+  </g>
+
+  <!-- Decorative dots -->
+  <circle cx="220" cy="330" r="3" fill="url(#modernGold)"/>
+  <circle cx="235" cy="330" r="2" fill="url(#modernGold)" opacity="0.6"/>
+  <circle cx="247" cy="330" r="1.5" fill="url(#modernGold)" opacity="0.3"/>
+</svg>

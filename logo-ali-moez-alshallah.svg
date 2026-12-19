@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#1D4E7A"/>
+      <stop offset="100%" stop-color="#0A1F3D"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BF953F"/>
+      <stop offset="30%" stop-color="#FCF6BA"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="70%" stop-color="#FCF6BA"/>
+      <stop offset="100%" stop-color="#BF953F"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5BC0BE"/>
+      <stop offset="100%" stop-color="#2E8B8B"/>
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8E8E8"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- ===== MAIN CIRCLE ===== -->
+  <circle cx="300" cy="300" r="290" fill="url(#bgGrad)"/>
+
+  <!-- Subtle decorative pattern dots -->
+  <g opacity="0.08" fill="#FFFFFF">
+    <circle cx="300" cy="45" r="2"/>
+    <circle cx="380" cy="60" r="2"/>
+    <circle cx="450" cy="100" r="2"/>
+    <circle cx="500" cy="160" r="2"/>
+    <circle cx="520" cy="240" r="2"/>
+    <circle cx="300" cy="555" r="2"/>
+    <circle cx="220" cy="540" r="2"/>
+    <circle cx="150" cy="500" r="2"/>
+    <circle cx="100" cy="440" r="2"/>
+    <circle cx="80" cy="360" r="2"/>
+  </g>
+
+  <!-- Gold outer ring -->
+  <circle cx="300" cy="300" r="282" fill="none" stroke="url(#goldGrad)" stroke-width="6"/>
+  <!-- Inner thin ring -->
+  <circle cx="300" cy="300" r="260" fill="none" stroke="#C9A227" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- ===== ICON: Open Book with Globe ===== -->
+  <g transform="translate(300, 158)" filter="url(#shadow)">
+    <!-- Globe -->
+    <circle cx="0" cy="-22" r="24" fill="none" stroke="url(#tealGrad)" stroke-width="2.5"/>
+    <ellipse cx="0" cy="-22" rx="24" ry="9" fill="none" stroke="url(#tealGrad)" stroke-width="1.2"/>
+    <ellipse cx="0" cy="-22" rx="9" ry="24" fill="none" stroke="url(#tealGrad)" stroke-width="1.2"/>
+    <line x1="-24" y1="-22" x2="24" y2="-22" stroke="url(#tealGrad)" stroke-width="1.2"/>
+
+    <!-- Open book -->
+    <path d="M-52,12 Q-26,-2 0,12 Q26,-2 52,12 L52,40 Q26,26 0,40 Q-26,26 -52,40 Z" fill="url(#bookGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+    <line x1="0" y1="12" x2="0" y2="40" stroke="#C9A227" stroke-width="1.5"/>
+    <!-- Left page lines -->
+    <path d="M-44,19 Q-26,10 -8,17" stroke="#13315C" stroke-width="1.2" fill="none" opacity="0.5"/>
+    <path d="M-44,27 Q-26,18 -8,25" stroke="#13315C" stroke-width="1.2" fill="none" opacity="0.5"/>
+    <!-- Right page lines -->
+    <path d="M8,17 Q26,10 44,19" stroke="#13315C" stroke-width="1.2" fill="none" opacity="0.5"/>
+    <path d="M8,25 Q26,18 44,27" stroke="#13315C" stroke-width="1.2" fill="none" opacity="0.5"/>
+  </g>
+
+  <!-- ===== ARABIC NAME ===== -->
+  <text x="300" y="312" text-anchor="middle" font-family="'Segoe UI', 'Traditional Arabic', 'Arabic Typesetting', Arial, sans-serif" font-size="48" font-weight="bold" fill="#FFFFFF" filter="url(#softGlow)">علي معز الشلاه</text>
+
+  <!-- ===== GOLD DIVIDER ===== -->
+  <line x1="165" y1="348" x2="435" y2="348" stroke="url(#goldGrad)" stroke-width="2"/>
+  <rect x="295" y="343" width="10" height="10" fill="#C9A227" transform="rotate(45, 300, 348)"/>
+  <circle cx="165" cy="348" r="3" fill="#C9A227"/>
+  <circle cx="435" cy="348" r="3" fill="#C9A227"/>
+
+  <!-- ===== ENGLISH NAME ===== -->
+  <text x="300" y="398" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-weight="bold" fill="url(#goldGrad)" letter-spacing="2">ALI MOEZ ABAAS</text>
+
+  <!-- ===== SUBTITLE ===== -->
+  <text x="300" y="432" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="16" fill="url(#tealGrad)" letter-spacing="4">ENGLISH LANGUAGE</text>
+
+  <!-- ===== BOTTOM DECORATION ===== -->
+  <path d="M220,468 L228,476 L220,484 L212,476 Z" fill="#C9A227" opacity="0.6"/>
+  <path d="M300,462 L310,472 L300,482 L290,472 Z" fill="#C9A227"/>
+  <path d="M380,468 L388,476 L380,484 L372,476 Z" fill="#C9A227" opacity="0.6"/>
+</svg>
