@@ -1475,7 +1475,17 @@ border-radius:.55rem;font-weight:700}
 footer{background:var(--wh);border-top:1px solid var(--bd);color:var(--mu)}
 footer b{color:var(--tl);font-family:'Lato',sans-serif}
 </style>
-</head>
+<style id="gap-fix-130">
+.lit-clean-title{font:800 26px 'Lato',sans-serif;color:var(--nv,#173b45);text-align:center;margin:4px 0 14px;letter-spacing:.2px}
+.unit-detail-top{margin:0 0 8px!important;padding:0 0 8px!important}
+@media(max-width:560px){.unit-detail-top{flex-direction:row!important;align-items:center!important;gap:10px!important}.unit-detail-top .unit-back{width:auto!important;flex:0 0 auto}}
+.uc-box .uc-title{margin:2px 0 8px!important}
+.uc-box .unit-back{margin:0 0 8px!important}
+.uc-box .aw-sec{margin:0 0 6px!important}
+.uc-box .uq{margin-top:0!important}
+#unitContent div:empty,#unitContent span:empty{display:none!important;margin:0!important;padding:0!important}
+.uc-box>*:empty{display:none!important}
+</style></head>
 <body>
 <div id="welcomeScreen" class="welcome-screen" role="dialog" aria-label="واجهة البداية">
   <div class="welcome-orbit orbit-one"></div><div class="welcome-orbit orbit-two"></div>
@@ -3096,7 +3106,7 @@ function _build(key){
       <tr><td>المركز</td><td>مكتب الوسام · الحلة، بابل</td></tr>
       <tr><td>المحتوى</td><td>من الملازم الرسمية حصراً</td></tr>
       <tr><td>الحالة</td><td>✅ الوحدات 1–4 والرواية مكتملة بشكل كامل</td></tr>
-    </table><span class="vbadge">v1.29-test · versionCode 38 · الوحدات 1–4 + الرواية</span></div>`;
+    </table><span class="vbadge">v1.30-test · versionCode 39 · الوحدات 1–4 + الرواية</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -4024,18 +4034,17 @@ function rLit(){
  const out=document.getElementById('litR');if(!out)return;
  const isPP=true, title='Pride and Prejudice';
  const chars=isPP?PP_CHARS:AY_CHARS, events=isPP?PP_EVENTS:AY_EVENTS;
- const src=isPP?'كتاب النشاط ص 168–179 · كتاب الطالب ص 101–111':'كتاب النشاط ص 180–191 · كتاب الطالب ص 115–125';
- const tabs=`<div class="lit-subnav">
+  const tabs=`<div class="lit-subnav">
  <button class="lit-subtab ${litView==='chars'?'on':''}" onclick="sLV('chars',this)">👥 الشخصيات</button>
  <button class="lit-subtab ${litView==='events'?'on':''}" onclick="sLV('events',this)">🕰️ الأحداث</button>
  <button class="lit-subtab ${litView==='review'?'on':''}" onclick="sLV('review',this)">🗂️ البطاقات</button>
  <button class="lit-subtab ${litView==='exercises'?'on':''}" onclick="sLV('exercises',this)">✍️ التمارين</button></div>`;
- if(litView==='exercises'){out.innerHTML=`<div class="lsec"><div class="lsec-h"><div><b dir="ltr">${title}</b><small>تمارين الرواية</small></div><em>${src}</em></div>${renderLitPractice(litWork)}</div>`;return;}
+ if(litView==='exercises'){out.innerHTML=`<div class="lsec"><div class="lit-clean-title" dir="ltr">${title}</div>${renderLitPractice(litWork)}</div>`;return;}
  const isEvents=litView==='events', isReview=litView==='review';
  const items=isReview?[...chars,...events]:isEvents?events:chars;
  const cards=items.map((item,idx)=>{const content=item.facts?`<ul>${item.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:`<p>${esc(item.d)}</p>`;
  return `<article class="lcard fu"><div class="lct">${isEvents?`<span class="lstep">${idx+1}</span>`:''}<div>${isReview?`<small class="lit-kind">${item.facts?'شخصية':'حدث'}</small>`:''}<b>${esc(item.name||item.t)}</b>${item.role?`<small>${esc(item.role)}</small>`:''}</div></div>${isReview?`<button class="rvbtn" onclick="const a=this.nextElementSibling;a.hidden=!a.hidden;this.textContent=a.hidden?'▶ اعرض التفاصيل':'▼ أخفِ التفاصيل'">▶ اعرض التفاصيل</button><div class="rvans" hidden>${content}</div>`:content}<div class="lsrc-box"><span>${esc(item.src||src)}</span></div></article>`;}).join('');
- out.innerHTML=`${tabs}<div class="lsec"><div class="lsec-h"><div><b dir="ltr">${title}</b><small>الرواية · ${isEvents?'تسلسل الأحداث':isReview?'بطاقات المراجعة':`الشخصيات (${chars.length})`}</small></div><em>${src}</em></div><div class="lcards">${cards}</div></div>`;
+ out.innerHTML=`${tabs}<div class="lsec"><div class="lit-clean-title" dir="ltr">${title}</div><div class="lcards">${cards}</div></div>`;
 }
 
 document.addEventListener('keydown',ev=>{
@@ -4447,8 +4456,6 @@ function scanAudioButtons(){
   // writing models + passages: add listen buttons (no text change)
   try{document.querySelectorAll('.wcard-model').forEach(function(el){if(el.dataset.added)return; el.dataset.added='1'; var b=document.createElement('button'); b.type='button'; b.className='btn-g'; b.textContent='🔊 استمع للنموذج'; b.onclick=function(){window.speakEN(el.textContent);}; el.after(b);});}catch(e){}
   try{document.querySelectorAll('.ec').forEach(function(el){if(el.dataset.modelAdded)return; el.dataset.modelAdded='1'; var b=document.createElement('button'); b.type='button'; b.className='btn-g'; b.textContent='👁 عرض الحل النموذجي (الموجود بعد المحاولة)'; b.onclick=function(){el.querySelectorAll('.ix-item').forEach(function(it){var a=it.dataset.answer; if(a){var fb=it.querySelector('.ix-feedback'); if(fb)fb.textContent='الحل النموذجي: '+a; it.classList.add('show-model');}});}; el.querySelector('.eb')&&el.querySelector('.eb').prepend(b);});}catch(e){}
-  // literature AR toggle
-  try{var lit=document.querySelector('.lsec-h'); if(lit&&!lit.dataset.arT){lit.dataset.arT='1'; var t=document.createElement('button'); t.type='button'; t.className='btn-g'; t.textContent='🌐 تبديل العربية/الإنجليزية (عرض)'; t.onclick=function(){document.body.classList.toggle('lit-ar-on');}; lit.appendChild(t); var hint=document.createElement('div'); hint.className='lit-ar-note'; hint.textContent='يُظهر الترجمة العربية الموجودة في النصوص الأدبية الأصلية في الملف.'; lit.after(hint);}}catch(e){}
 }
 function injectUnitExtras(){
   try{var uc=document.getElementById('unitContent'); if(!uc)return;
@@ -5640,10 +5647,9 @@ function ltTextsHtml(){
   var isPP=true;
   var w=E2027_LIT_TEXTS[isPP?'pp':'ay'];
   var title='Pride and Prejudice';
-  var src=isPP?'كتاب النشاط ص 168–179 · كتاب الطالب ص 101–111':'كتاب النشاط ص 180–191 · كتاب الطالب ص 115–125';
-  function tab(v,label){return '<button class="lit-subtab '+(litView===v?'on':'')+'" onclick="sLV(\''+v+'\',this)">'+label+'</button>';}
+    function tab(v,label){return '<button class="lit-subtab '+(litView===v?'on':'')+'" onclick="sLV(\''+v+'\',this)">'+label+'</button>';}
   var tabs='<div class="lit-subnav">'+tab('texts','📜 النصوص')+tab('chars','👥 الشخصيات')+tab('events','🕰️ الأحداث')+tab('review','🗂️ البطاقات')+tab('exercises','✍️ التمارين')+'</div>';
-  var h=tabs+'<div class="lsec"><div class="lsec-h"><div><b dir="ltr">'+title+'</b><small>نصوص الأقسام مع الترجمة والصور</small></div><em>'+src+'</em></div>';
+  var h=tabs+'<div class="lsec"><div class="lit-clean-title" dir="ltr">'+title+'</div>';
   if(window.__ltSection){
     var sec=w.sections.filter(function(x){return x.n===window.__ltSection;})[0];
     if(sec){
