@@ -3314,20 +3314,16 @@ function lessonDetailHtml(u){
   return h;
 }
 function unitMainCardsHtml(u){
-  const nps=readingItems(u).length;
-  const nvoc=u.vocab?u.vocab.reduce((a,s2)=>a+s2.words.length,0):0,nmq=(u.meanings||[]).length;
   const defs=[
-    {k:'lessons',ico:'\uD83D\uDCCB',t:'\u062f\u0631\u0648\u0633 \u0627\u0644\u0648\u062d\u062f\u0629',b:u.lessons.length+' \u062f\u0631\u0648\u0633',d:'\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0644\u062f\u0631\u0648\u0633 \u2014 \u0627\u0636\u063a\u0637 \u0627\u0644\u062f\u0631\u0633 \u0644\u0639\u0631\u0636 \u0643\u0644\u0645\u0627\u062a\u0647 \u0627\u0644\u0645\u0641\u062a\u0627\u062d\u064a\u0629 \uD83D\uDD0A'},
-    {k:'grammar',ico:'\uD83D\uDCD0',t:'\u0642\u0648\u0627\u0639\u062f \u0627\u0644\u0648\u062d\u062f\u0629 \u0648\u062a\u0645\u0627\u0631\u064a\u0646\u0647\u0627',b:tpCount(u.n,'g')?tpCount(u.n,'g')+' \u062a\u0645\u0631\u064a\u0646\u064b\u0627':'',d:'\u0628\u0637\u0627\u0642\u0627\u062a \u0627\u0644\u0645\u0648\u0627\u0636\u064a\u0639 \u0627\u0644\u0642\u0648\u0627\u0639\u062f\u064a\u0629 \u2014 \u0634\u0631\u062d \u0648\u062a\u0645\u0627\u0631\u064a\u0646 \u0628\u062a\u0635\u062d\u064a\u062d \u062a\u0644\u0642\u0627\u0626\u064a'},
-    {k:'vocab',ico:'\uD83D\uDD24',t:'\u062a\u0645\u0627\u0631\u064a\u0646 \u0627\u0644\u0645\u0641\u0631\u062f\u0627\u062a \u0627\u0644\u0645\u062a\u0646\u0648\u0639\u0629',b:(nvoc+nmq+tpCount(u.n,'v')+tpCount(u.n,'r'))+' \u062a\u0645\u0631\u064a\u0646\u064b\u0627',d:'\u0625\u0633\u0642\u0627\u0637\u0627\u062a\u060c \u062a\u0648\u0635\u064a\u0644\u0627\u062a\u060c \u0645\u062a\u0646\u0648\u0639\u0629\u060c \u0648\u0642\u0631\u0627\u0621\u0627\u062a \u0643\u062a\u0627\u0628 \u0627\u0644\u0646\u0634\u0627\u0637'},
-    {k:'passages',ico:'\uD83D\uDCD6',t:'\u0642\u0637\u0639 \u0627\u0644\u0643\u062a\u0627\u0628',b:nps?nps+' \u0642\u0637\u0639\u0629':'',d:'\u0646\u0635\u0648\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0627\u0633\u062a\u064a\u0639\u0627\u0628 \u0645\u0639 \u0627\u0644\u0623\u0633\u0626\u0644\u0629'},
-    {k:'writing',ico:'\u270d\ufe0f',t:'\u0627\u0646\u0634\u0627\u0621\u0627\u062a \u0627\u0644\u0648\u062d\u062f\u0629',b:String(u.writing?u.writing.length:0),d:'\u0645\u0648\u0627\u0636\u064a\u0639 \u0627\u0644\u0625\u0646\u0634\u0627\u0621 \u0645\u0639 \u0627\u0644\u062d\u0644'},
-    {k:'quiz',ico:'\uD83C\uDFAF',t:'\u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u0648\u062d\u062f\u0629',b:'10 \u0623\u0633\u0626\u0644\u0629',d:'\u0627\u062e\u062a\u0628\u0627\u0631 \u0633\u0631\u064a\u0639 \u0639\u0644\u0649 \u0627\u0644\u0648\u062d\u062f\u0629'},
-    {k:'search',ico:'\u2315',t:'\u0628\u062d\u062b \u062f\u0627\u062e\u0644 \u0627\u0644\u0648\u062d\u062f\u0629',b:'',d:'\u0627\u0628\u062d\u062b \u0641\u064a \u0643\u0644 \u0645\u062d\u062a\u0648\u0649 \u0627\u0644\u0648\u062d\u062f\u0629'}
+    {k:'lessons',ico:'\uD83D\uDCCB',t:'دروس الوحدة'},
+    {k:'grammar',ico:'\uD83D\uDCD0',t:'قواعد الوحدة وتمارينها'},
+    {k:'vocab',ico:'\uD83D\uDD24',t:'تمارين المفردات المتنوعة'},
+    {k:'passages',ico:'\uD83D\uDCD6',t:'قطع الكتاب'},
+    {k:'writing',ico:'\u270d\ufe0f',t:'إنشاءات الوحدة'},
+    {k:'quiz',ico:'\uD83C\uDFAF',t:'اختبار'},
+    {k:'search',ico:'\u2315',t:'بحث داخل الوحدة'}
   ];
-  const ENS={lessons:'Lessons',grammar:'Grammar & Exercises',vocab:'Vocabulary Drills',passages:'Reading Passages',writing:'Writing',quiz:'Unit Quiz',search:'Search'};
-  const GOS={lessons:'افتح الدروس',grammar:'افتح القواعد',vocab:'افتح التمارين',passages:'افتح القطع',writing:'افتح الانشاءات',quiz:'ابدأ الاختبار',search:'افتح البحث'};
-  return '<div class="aw-sec"><div class="aw-sec-t">بطاقات الوحدة</div><div class="aw-sec-s">اختر بطاقة لعرض تفاصيلها</div></div><div class="vgrid aw-grid">'+defs.map((d,i)=>'<button type="button" class="vc fu lcard umc aw-card awg'+i+(curSub===d.k?' on':'')+'" style="animation-delay:'+(i*.04)+'s" onclick="showUnitSub(\''+d.k+'\')"><span class="aw-stripe" aria-hidden="true"></span><span class="umc-ico aw-ico">'+d.ico+'</span><b>'+d.t+'</b><span class="aw-en" dir="ltr">'+ENS[d.k]+'</span>'+(d.b?'<span class="cbadge">'+d.b+'</span>':'')+'<small>'+d.d+'</small><span class="aw-go">'+GOS[d.k]+'</span></button>').join('')+'</div>';
+  return '<div class="vgrid aw-grid">'+defs.map((d,i)=>'<button type="button" class="vc fu lcard umc aw-card awg'+i+(curSub===d.k?' on':'')+'" style="animation-delay:'+(i*.04)+'s" onclick="showUnitSub(\''+d.k+'\')"><span class="aw-stripe" aria-hidden="true"></span><span class="umc-ico aw-ico">'+d.ico+'</span><b>'+d.t+'</b></button>').join('')+'</div>';
 }
 function grammarSectionHtml(u){
   const list=(E2027_TOPICS[u.n]||[]).map((t,ti)=>[t,ti]).filter(x=>x[0].cat==='g');
@@ -3482,14 +3478,13 @@ function _renderUnit(){
 
   if(false){
     uc.innerHTML=`<div class="uc-box">${unitHeading(u)}
-    <div class="uc-sub">${esc(u.ar)}</div>
     <div class="empty" style="margin-top:20px">⏳ هذه الوحدة قيد الإعداد. سيتم إضافتها قريباً بنفس أسلوب الوحدة الأولى الكاملة.</div></div>`;
     return;
   }
 
   const nex=u.exercises?.length||0,nwr=u.writing?.length||0;
   const nvoc=u.vocab?.reduce((a,s)=>a+s.words.length,0)||0,nmq=u.meanings?.length||0;
-  const subTitles={lessons:'دروس الوحدة',grammar:'قواعد الوحدة وتمارينها',vocab:'تمارين المفردات المتنوعة',passages:'قطع الكتاب',writing:'انشاءات الوحدة',quiz:'اختبار الوحدة',search:'بحث داخل الوحدة'};
+  const subTitles={lessons:'دروس الوحدة',grammar:'قواعد الوحدة وتمارينها',vocab:'تمارين المفردات المتنوعة',passages:'قطع الكتاب',writing:'إنشاءات الوحدة',quiz:'اختبار',search:'بحث داخل الوحدة'};
   let h=`<div class="uc-box">
     ${unitHeading(u)}
 `;
@@ -4114,8 +4109,7 @@ function injectUnitExtras(){
   try{var uc=document.getElementById('unitContent'); if(!uc)return;
     if(window.curSub==='vocab'&&!document.getElementById('flashBox')){var d=document.createElement('div'); d.innerHTML='<div class="learn-box"><b>🃏 بطاقات مفردات (تكرار متباعد — من مفردات الوحدة الموجودة)</b><div id="flashBox"><button class="btn-p" onclick="startFlashcards()">ابدأ بطاقات الوحدة</button></div><div class="dict-box"><b>✍️ إملاء وتركيب جملة</b><div id="dictBox"></div><button class="btn-g" onclick="startDictation()">🎧 إملاء (من نماذج الإنشاء)</button><div id="buildBox"></div><button class="btn-g" onclick="startBuilder()">🧩 تركيب جملة من كلمات موجودة</button></div></div>'; uc.prepend(d.firstChild);}
     if(window.curSub==='quiz'&&!document.getElementById('uexamBox')){var q=document.createElement('div'); q.innerHTML='<div class="learn-box" style="margin-top:12px"><b>⏱ امتحان موقّت قصير (من أسئلة الوحدة الموجودة)</b><div id="uexamBox"><button class="btn-p" onclick="startUnitExamTimed('+window.curUnit+')">ابدأ الامتحان الموقّت</button></div></div>'; uc.appendChild(q.firstChild);}
-    if(window.curSub==='menu'){var u=UNITS_ALL.find(function(x){return x.n===window.curUnit;}); if(u){var p=unitProgress(u.n); var ring=uc.querySelector('.prog-ring'); if(!ring){var hb=uc.querySelector('.uc-title'); if(hb){var r=document.createElement('span'); r.className='prog-ring'; r.style.setProperty('--p',p.pct+'%'); r.innerHTML='<b>'+p.pct+'%</b>'; hb.appendChild(r);} }}}
-  }catch(e){}
+    }catch(e){}
 }
 function syncDashboard(){try{var pb=document.getElementById('pb'); if(pb&&window.curSection==='units'&&!window.curUnit)ensureHead(pb); injectUnitExtras(); scanAudioButtons(); enhanceNav();}catch(e){}}
 // observe renders without changing call sites
