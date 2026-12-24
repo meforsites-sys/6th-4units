@@ -1,10 +1,10 @@
 {
-  "version_name": "1.17",
-  "version_code": 26,
+  "version_name": "1.18-test",
+  "version_code": 27,
   "package": "com.alshallah.english2027",
   "min_sdk": 24,
   "target_sdk": 34,
   "web_source": "app/english2027/index.html",
   "web_distribution": "index.html",
-  "apk_name": "ALI_MOEZ_ABAAS_ENGLISH_2027_v1.17.apk"
+  "apk_name": "English2027-Units1-4-Novel.apk"
 }

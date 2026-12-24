@@ -23,9 +23,9 @@ KEYSTORE = os.path.join(APP, 'release-2027.jks')
 PKG = 'com.alshallah.english2027'
 MIN_SDK = 24
 TARGET_SDK = 34
-VERSION_CODE = 26
-VERSION_NAME = '1.17'
-OUT_NAME = 'ALI_MOEZ_ABAAS_ENGLISH_2027_v1.17.apk'
+VERSION_CODE = 27
+VERSION_NAME = '1.18-test'
+OUT_NAME = 'English2027-Units1-4-Novel.apk'
 # كلمة مرور مفتاح التوقيع تُقرأ من البيئة فقط — لا تُكتب في المستودع
 KS_PASS = os.environ.get('E2027_KS_PASS', '')
 KS_ALIAS = os.environ.get('E2027_KS_ALIAS', 'e2027')
