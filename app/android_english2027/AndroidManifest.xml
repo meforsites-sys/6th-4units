@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.alshallah.english2027"
-    android:versionCode="35"
-    android:versionName="1.26-test">
+    android:versionCode="36"
+    android:versionName="1.27-test">
 
     <!-- تطبيق تعليمي يعمل دون إنترنت: لا صلاحيات ولا اتصال -->
     <application
