@@ -3096,7 +3096,7 @@ function _build(key){
       <tr><td>المركز</td><td>مكتب الوسام · الحلة، بابل</td></tr>
       <tr><td>المحتوى</td><td>من الملازم الرسمية حصراً</td></tr>
       <tr><td>الحالة</td><td>✅ الوحدات 1–4 والرواية مكتملة بشكل كامل</td></tr>
-    </table><span class="vbadge">v1.28-test · versionCode 36 · الوحدات 1–4 + الرواية</span></div>`;
+    </table><span class="vbadge">v1.29-test · versionCode 38 · الوحدات 1–4 + الرواية</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -4071,9 +4071,9 @@ function litMatches(user,answer){
  if(String(answer).includes('/'))return String(answer).split('/').some(x=>litNorm(x)===u);
  return false;
 }
-function renderLitPractice(workFilter=litWork){
+function renderLitPractice(workFilter=litWork,sectionFilter=0){
  const selectedWork='Pride and Prejudice';
- const groups=LIT_EXERCISES.filter(g=>g.work===selectedWork).map(g=>{
+ const groups=LIT_EXERCISES.filter(g=>g.work===selectedWork&&(!sectionFilter||g.section===sectionFilter)).map(g=>{
   const sb=(g.work.includes('Pride')?101:115)+2*(g.section-1);
   const keyPage=g.work.includes('Pride')?(181+2*(g.section-1))+'–'+(182+2*(g.section-1)):(194+2*(g.section-1))+'–'+(195+2*(g.section-1));
   return `<details class="ix-lit-group"><summary><b>${esc(g.work)} · Section ${g.section} · ${g.letter} — ${esc(g.title||'تمرين')}</b><span>كتاب النشاط ص ${g.pages.join('–')}</span></summary><div class="ix-lit-items">${g.items.map(it=>{
@@ -4085,7 +4085,7 @@ function renderLitPractice(workFilter=litWork){
    return `<div class="ix-lit-item" data-answer="${esc(answer)}" data-reason="${esc(it.reason||'')}" data-review="${esc(it.review||'')}"><b>${it.number}. ${esc(it.question)}</b>${input}<div class="ix-lit-actions"><button class="ix-lit-check" type="button">تحقّق من الإجابة</button><button class="ix-lit-reveal" type="button">إظهار الجواب</button></div><span class="ix-feedback" aria-live="polite"></span><div class="ix-lit-answer" hidden><strong>الإجابة المعتمدة:</strong><p>${esc(answer)}</p>${it.reason?`<p class="ix-lit-reason">${esc(it.reason)}</p>`:''}${it.review?`<p class="ix-review-note">تنبيه مراجعة: ${esc(it.review)}</p>`:''}</div><small>المصدر: كتاب النشاط ص ${it.page} · كتاب الطالب ص ${sb} · مفتاح دليل المدرس ص ${keyPage}</small></div>`;
   }).join('')}</div></details>`;
  }).join('');
- const open=LIT_OPEN_TASKS.filter(t=>t.work===selectedWork).map(t=>`<details class="ix-lit-group"><summary><b>${esc(t.work)} · Section ${t.section} · E — إنشاء / مهمة مفتوحة</b><span>كتاب النشاط ص ${t.page}</span></summary><div class="ix-lit-item ix-lit-open"><p>${esc(t.prompt)}</p><textarea placeholder="اكتب إجابتك هنا" dir="auto"></textarea><div class="ix-review-note">هذه مهمة تعبير مفتوحة. دليل المدرس لا يضع لها جواباً نموذجياً واحداً؛ لذلك لا تُصحّح آلياً ولا نختلق إجابة بديلة.</div><small>المصدر: كتاب النشاط ص ${t.page} · تعليمات الكتاب نفسها.</small></div></details>`).join('');
+ const open=LIT_OPEN_TASKS.filter(t=>t.work===selectedWork&&(!sectionFilter||t.section===sectionFilter)).map(t=>`<details class="ix-lit-group"><summary><b>${esc(t.work)} · Section ${t.section} · E — إنشاء / مهمة مفتوحة</b><span>كتاب النشاط ص ${t.page}</span></summary><div class="ix-lit-item ix-lit-open"><p>${esc(t.prompt)}</p><textarea placeholder="اكتب إجابتك هنا" dir="auto"></textarea><div class="ix-review-note">هذه مهمة تعبير مفتوحة. دليل المدرس لا يضع لها جواباً نموذجياً واحداً؛ لذلك لا تُصحّح آلياً ولا نختلق إجابة بديلة.</div><small>المصدر: كتاب النشاط ص ${t.page} · تعليمات الكتاب نفسها.</small></div></details>`).join('');
  return `<div class="ix-lit-wrap"><h3>تمارين ${selectedWork} — تفاعلية</h3><p class="ps">حلّ كل سؤال ثم اضغط «تحقّق من الإجابة». يمكنك إظهار جواب دليل المدرس وسبب الإجابة عند الحاجة. البنود التي عليها ملاحظات مصدرية تُعرض معها ملاحظة واضحة.</p><div class="ix-lit-toolbar"><span>${LIT_EXERCISES.reduce((n,g)=>n+g.items.length,0)} سؤالاً قابلاً للتحقق</span><span>${LIT_OPEN_TASKS.length} مهمة تعبير مفتوحة</span></div>${groups}${open}</div>`;
 }
 document.addEventListener('click',ev=>{
@@ -5593,6 +5593,24 @@ function pgCheck(btn,u,pi,ei){
 html[data-theme="dark"] .lt-gloss{background:#08161b;color:#eafcf9}
 html[data-theme="dark"] .lt-story{background:rgba(18,165,148,.12)}
 @media (prefers-reduced-motion:reduce){.lt-card *{transition:none!important}}
+
+.lt-sec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.lt-sec-card{border:0;border-radius:20px;padding:18px 14px;color:#fff;cursor:pointer;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .15s}
+.lt-sec-card:active{transform:scale(.97)}
+.lt-sec-num{display:block;font-size:56px;font-weight:900;line-height:1;text-shadow:0 3px 10px rgba(0,0,0,.35)}
+.lt-sec-card b{display:block;font-size:19px;margin-top:8px}
+.lt-sec-card small{display:block;opacity:.92;margin-top:4px;font-size:14px}
+.lt-sec-1{background:linear-gradient(135deg,#0e9594,#127475)}
+.lt-sec-2{background:linear-gradient(135deg,#7b5ea7,#5e3a96)}
+.lt-sec-3{background:linear-gradient(135deg,#e76f51,#c1442e)}
+.lt-sec-4{background:linear-gradient(135deg,#2a9d8f,#1d6f65)}
+.lt-sec-5{background:linear-gradient(135deg,#e9a13b,#c77414)}
+.lt-sec-6{background:linear-gradient(135deg,#4361ee,#2b3a9e)}
+.lt-sec-head{border-radius:20px;color:#fff;padding:20px 16px;text-align:center;margin:14px 0;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.lt-sec-head .lt-sec-num{font-size:64px}
+.lt-sec-head b{font-size:22px;display:block;margin-top:6px}
+.lt-back{border:0;border-radius:999px;padding:10px 20px;font-size:16px;font-weight:800;cursor:pointer;background:var(--card,#fff);color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.15);margin:10px 0}
+@media(max-width:420px){.lt-sec-grid{gap:10px}.lt-sec-num{font-size:46px}}
 </style>
 <script id="e2027-lit-texts-js">
 /* Literature texts + Arabic translation + section illustrations, verbatim
@@ -5626,11 +5644,22 @@ function ltTextsHtml(){
   function tab(v,label){return '<button class="lit-subtab '+(litView===v?'on':'')+'" onclick="sLV(\''+v+'\',this)">'+label+'</button>';}
   var tabs='<div class="lit-subnav">'+tab('texts','📜 النصوص')+tab('chars','👥 الشخصيات')+tab('events','🕰️ الأحداث')+tab('review','🗂️ البطاقات')+tab('exercises','✍️ التمارين')+'</div>';
   var h=tabs+'<div class="lsec"><div class="lsec-h"><div><b dir="ltr">'+title+'</b><small>نصوص الأقسام مع الترجمة والصور</small></div><em>'+src+'</em></div>';
+  if(window.__ltSection){
+    var sec=w.sections.filter(function(x){return x.n===window.__ltSection;})[0];
+    if(sec){
+      h+='<button class="lt-back" onclick="window.__ltSection=0;rLit()">← كل الأقسام</button>';
+      h+='<div class="lt-sec-head lt-sec-'+sec.n+'"><span class="lt-sec-num">'+sec.n+'</span><b>'+esc(sec.title_ar||('القسم '+sec.n))+'</b><small dir="ltr">'+esc(sec.title_en||('Section '+sec.n))+'</small></div>';
+      h+=ltCard(sec.title_ar||('القسم '+sec.n),sec.title_en||('Section '+sec.n),sec.ab||'',sec.img,sec.alt,sec.story,sec.paras,sec.glossary,true);
+      h+='<h3 style="margin:18px 0 8px">✍️ تمارين القسم '+sec.n+'</h3>'+renderLitPractice(litWork,sec.n);
+      return h+'</div>';
+    }
+    window.__ltSection=0;
+  }
   h+=ltCard(w.intro.title_ar||'المقدمة',w.intro.title_en||'Introduction','المقدمة',w.intro.img,w.intro.alt,null,w.intro.paras,w.intro.glossary,true);
   if(isPP)h+=ltCard('الشخصيات حسب الأقسام مع ملخص بسيط','Characters by section','',null,'',null,PP_EVENTS.map(function(e){return [e.t,e.d];}),null,false);
-  h+=w.sections.map(function(s){
-    return ltCard(s.title_ar||('القسم '+s.n),s.title_en||('Section '+s.n),s.ab||'',s.img,s.alt,s.story,s.paras,s.glossary,false);
-  }).join('');
+  h+='<div class="lt-sec-grid">'+w.sections.map(function(s){
+    return '<button class="lt-sec-card lt-sec-'+s.n+'" onclick="window.__ltSection='+s.n+';rLit();window.scrollTo(0,0)"><span class="lt-sec-num">'+s.n+'</span><b>'+esc(s.title_ar||('القسم '+s.n))+'</b><small dir="ltr">'+esc(s.title_en||('Section '+s.n))+'</small><small>النص والتمارين ←</small></button>';
+  }).join('')+'</div>';
   return h+'</div>';
 }
 (function(){
