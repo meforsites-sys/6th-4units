@@ -3094,7 +3094,7 @@ function _build(key){
       <tr><td>المركز</td><td>مكتب الوسام · الحلة، بابل</td></tr>
       <tr><td>المحتوى</td><td>من الملازم الرسمية حصراً</td></tr>
       <tr><td>الحالة</td><td>✅ الوحدات 1–4 والرواية مكتملة بشكل كامل</td></tr>
-    </table><span class="vbadge">v1.21-test · versionCode 30 · الوحدات 1–4 + الرواية</span></div>`;
+    </table><span class="vbadge">v1.24-test · versionCode 33 · الوحدات 1–4 + الرواية</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -3174,9 +3174,11 @@ function uqBest(n){try{const v=parseInt(localStorage.getItem('e2027-best-'+n)||'
 function uqShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function uqNorm(v){return String(v||'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/^[ .,:;!?]+|[ .,:;!?]+$/g,'').trim();}
 function unitQuizHtml(u){
-  const lit={1:'الأدب: القسمان 1+2',2:'الأدب: القسمان 3+4',3:'الأدب: القسمان 5+6',4:'الأدب: مراجعة الأقسام كلها'}[u.n]||'';
+  const lit={1:'الأدب: القسمان 1+2',2:'الأدب: القسمان 3+4',3:'الأدب: القسمان 5+6',4:'الأدب: منوّع من الأقسام الستة كلها'}[u.n]||'';
+  const desc=u.n===4?'قطعة خارجية وزارية 5 · قطع الكتاب من الوحدة الرابعة فقط 5 · القواعد 8 مراجعة من مواضيع الوحدات 1–3 وتمارينها · إسقاطات وتوصيلات 5 وإملاء 4 مراجعة من الوحدات 1–3 · '+lit+' 5 · إنشاء الوحدة الرابعة فقط 3 — المجموع 35 درجة، بأسئلة مختلفة في كل محاولة وتصحيح فوري.'
+    :'قطعة خارجية وزارية 5 · قطع الكتاب 5 بالتساوي والتنوع · القواعد 8 من مواضيع الوحدة وتمارينها · إسقاطات وتوصيلات 5 · إملاء 4 · '+lit+' 5 · إنشاء الوحدة 3 — المجموع 35 درجة، بأسئلة مختلفة في كل محاولة وتصحيح فوري.';
   return `<div class="uq">
-      <div class="uq-head"><div><b>🎯 اختبار الوحدة ${u.n} كاملة</b><small>قطعة خارجية وزارية 5 · قطع الكتاب 5 بالتساوي والتنوع · القواعد 8 من مواضيع الوحدة وتمارينها · إسقاطات وتوصيلات 5 · إملاء 4 · ${lit} 5 · إنشاء الوحدة 3 — المجموع 35 درجة، بأسئلة مختلفة في كل محاولة وتصحيح فوري.</small></div>
+      <div class="uq-head"><div><b>🎯 اختبار الوحدة ${u.n} كاملة</b><small>${desc}</small></div>
       <span class="uq-best" id="uqbest-${u.n}">أفضل نتيجة: ${uqBest(u.n)}%</span></div>
       <div class="uq-body" id="uqbody-${u.n}"><button class="btn-p" type="button" onclick="startUnitQuiz(${u.n})">🎲 ابدأ اختبار الوحدة ${u.n}</button></div>
     </div>`;}
@@ -3220,6 +3222,11 @@ function uqRoundRobin(pools,count,used){
     }
     round++;
   }
+  return out;
+}
+function uqInterleave(pools){
+  const ps=pools.filter(a=>a.length).map(a=>uqShuffle(a));const out=[];let round=0;
+  while(ps.some(a=>a.length>round)){for(const a of ps){if(a[round])out.push(a[round]);}round++;}
   return out;
 }
 function uqOpenItem(sec,src,q,answer,passage){
@@ -3267,51 +3274,57 @@ function unitTestPool(n){
     return mixed;
   });
   items.push(...uqRoundRobin(pgByPassage,5,used));
-  const topics=(typeof E2027_TOPICS!=='undefined'&&E2027_TOPICS[String(n)])||[];
-  // 3) القواعد: مواضيع الوحدة المحددة وتمارينها (الوزاريات دليل أسلوب فقط، لا تُنسخ)
-  let grByTopic=topics.filter(t=>t.cat==='g').map(t=>{
-    const pool=[];(t.exs||[]).forEach(e=>(e.items||[]).forEach(it=>{const x=uqTopicItem('القواعد',(e.src||'')+' — '+t.ar,e.ins,it);if(x)pool.push(x);}));
+  // الوحدة الرابعة مراجعة للوحدات البقية: القواعد والإملاء والإسقاطات والتوصيلات من الوحدات 1–3 منوّعة،
+  // أما قطع الكتاب والإنشاء فخاصة بالرابعة فقط (أعلاه وأدناه)، والأدب منوّع من الأقسام الستة.
+  const reviewUnits=n===4?[1,2,3]:[n];
+  const topicsOf=un=>(typeof E2027_TOPICS!=='undefined'&&E2027_TOPICS[String(un)])||[];
+  // 3) القواعد: مواضيع الوحدات المحددة وتمارينها (الوزاريات دليل أسلوب فقط، لا تُنسخ)، موزعة بالتناوب على الوحدات والمواضيع
+  let grByUnit=reviewUnits.map(un=>uqInterleave(topicsOf(un).filter(t=>t.cat==='g').map(t=>{
+    const pool=[];(t.exs||[]).forEach(e=>(e.items||[]).forEach(it=>{const x=uqTopicItem('القواعد',(e.src||'')+' — '+t.ar,e.ins,it);if(x){x._u=un;pool.push(x);}}));
     return pool;
-  });
-  if(!grByTopic.some(a=>a.length)&&typeof window!=='undefined'&&window.GRAMMAR_REFERENCE_111&&window.GRAMMAR_REFERENCE_111.topics){
-    grByTopic=window.GRAMMAR_REFERENCE_111.topics.filter(t=>t.unit===n).map(t=>{
+  })));
+  if(!grByUnit.some(a=>a.length)&&typeof window!=='undefined'&&window.GRAMMAR_REFERENCE_111&&window.GRAMMAR_REFERENCE_111.topics){
+    grByUnit=reviewUnits.map(un=>uqInterleave(window.GRAMMAR_REFERENCE_111.topics.filter(t=>t.unit===un).map(t=>{
       const pool=[];(t.cards||[]).filter(c=>c.kind==='exercise'&&c.frontEn&&c.backEn).forEach(c=>{
-        pool.push({sec:'القواعد',src:(c.src||'')+' — '+(t.ar||t.en||''),ins:c.instr||'',q:c.frontEn,type:'open',answers:[[c.backEn]],correct:c.backEn,marks:1});
+        pool.push({sec:'القواعد',src:(c.src||'')+' — '+(t.ar||t.en||''),ins:c.instr||'',q:c.frontEn,type:'open',answers:[[c.backEn]],correct:c.backEn,marks:1,_u:un});
       });
       return pool;
-    });
+    })));
   }
-  items.push(...uqRoundRobin(grByTopic,8,used));
-  // 4) إسقاطات وتوصيلات + 5) إملاء، من تمارين الوحدة المحددة
-  const vocabPool=[],spellPool=[];
-  topics.filter(t=>t.cat==='v').forEach(t=>(t.exs||[]).forEach(e=>{
+  items.push(...uqRoundRobin(grByUnit,8,used));
+  // 4) إسقاطات وتوصيلات + 5) إملاء، من تمارين الوحدات المحددة (للرابعة: مراجعة 1–3)
+  const vocabByUnit={},spellByUnit={};
+  reviewUnits.forEach(un=>{
+  const vocabPool=vocabByUnit[un]=[],spellPool=spellByUnit[un]=[];
+  topicsOf(un).filter(t=>t.cat==='v').forEach(t=>(t.exs||[]).forEach(e=>{
     const isSpell=/الناقصة|missing|spelling|إملاء|الاختصارات|رسمي/i.test((e.ins||'')+' '+(e.src||''));
     (e.items||[]).forEach(it=>{
       const x=uqTopicItem(isSpell?'الإملاء':'إسقاطات وتوصيلات',e.src||'',e.ins,it);
-      if(x)(isSpell?spellPool:vocabPool).push(x);
+      if(x){x._u=un;(isSpell?spellPool:vocabPool).push(x);}
     });
   }));
-  const q3=(typeof E2027_Q3!=='undefined'&&E2027_Q3[String(n)]&&E2027_Q3[String(n)].sets)||[];
+  const q3=(typeof E2027_Q3!=='undefined'&&E2027_Q3[String(un)]&&E2027_Q3[String(un)].sets)||[];
   q3.forEach(set=>{
     if(set.type==='m'){
       const answers=set.items.map(it=>it[2]||it[1]);
       set.items.forEach(it=>{
         const correct=it[2]||it[1];
         const wrongs=uqShuffle(answers.filter(a=>a&&a!==correct)).slice(0,3);
-        if(wrongs.length===3)vocabPool.push({sec:'إسقاطات وتوصيلات',src:set.ref||'تمارين مفردات متنوعة',ins:'وصّل / اختر الكلمة المناسبة',q:it[0],type:'mcq',opts:uqShuffle([...wrongs,correct]),correct,marks:1});
+        if(wrongs.length===3)vocabPool.push({sec:'إسقاطات وتوصيلات',src:set.ref||'تمارين مفردات متنوعة',ins:'وصّل / اختر الكلمة المناسبة',q:it[0],type:'mcq',opts:uqShuffle([...wrongs,correct]),correct,marks:1,_u:un});
       });
     }else if(set.type==='c'||set.type==='s'){
       set.items.forEach(it=>{
-        spellPool.push({sec:'الإملاء',src:set.ref||'تمارين مفردات متنوعة',ins:'أكمل الكلمة بالحروف الناقصة ('+(it[1]||'')+')',q:it[0],type:'input',answers:[[it[2]]],correct:it[2],marks:1});
+        spellPool.push({sec:'الإملاء',src:set.ref||'تمارين مفردات متنوعة',ins:'أكمل الكلمة بالحروف الناقصة ('+(it[1]||'')+')',q:it[0],type:'input',answers:[[it[2]]],correct:it[2],marks:1,_u:un});
       });
     }else if(set.type==='d'){
       set.items.forEach(it=>{
-        if(it[0]&&it[2])vocabPool.push({sec:'إسقاطات وتوصيلات',src:set.ref||'تمارين مفردات متنوعة',ins:'أكمل بالكلمة المناسبة',q:it[0],type:'input',answers:[[it[2]]],correct:it[2],marks:1});
+        if(it[0]&&it[2])vocabPool.push({sec:'إسقاطات وتوصيلات',src:set.ref||'تمارين مفردات متنوعة',ins:'أكمل بالكلمة المناسبة',q:it[0],type:'input',answers:[[it[2]]],correct:it[2],marks:1,_u:un});
       });
     }
   });
-  items.push(...uqPick(vocabPool,5,used));
-  items.push(...uqPick(spellPool,4,used));
+  });
+  items.push(...uqRoundRobin(reviewUnits.map(un=>vocabByUnit[un]||[]),5,used));
+  items.push(...uqRoundRobin(reviewUnits.map(un=>spellByUnit[un]||[]),4,used));
   // 6) الأدب: وحدة1 قسمان1+2، وحدة2 قسمان3+4، وحدة3 قسمان5+6، وحدة4 مراجعة الأقسام كلها
   const litSecs={1:[1,2],2:[3,4],3:[5,6],4:[1,2,3,4,5,6]}[n]||[1,2];
   if(typeof LIT_EXERCISES!=='undefined'){
