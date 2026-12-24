@@ -3159,6 +3159,7 @@ function unitTestPool(n){
       if(!q||!ans)return;
       if((type==='mcq'||type==='match')&&opts.length>1)pool.push({sec:'قطع الكتاب',src:p.t+' · تمرين '+e.l,ins:e.ins,q,type:'mcq',opts:uqShuffle(opts),correct:ans,marks:1,_t:type});
       else if(type==='blank')pool.push({sec:'قطع الكتاب',src:p.t+' · تمرين '+e.l,ins:e.ins,q,type:'input',answers:[[ans]],correct:ans,marks:1,_t:type});
+      else if(type==='self')pool.push({sec:'قطع الكتاب',src:p.t+' · تمرين '+e.l,ins:e.ins,q,type:'open',answers:[[ans]],correct:ans,marks:1,_t:type});
     }));
     // تنوع: ترتيب يبدل الأنواع
     const byT={};pool.forEach(x=>{(byT[x._t]=byT[x._t]||[]).push(x);});
