@@ -3094,7 +3094,7 @@ function _build(key){
       <tr><td>المركز</td><td>مكتب الوسام · الحلة، بابل</td></tr>
       <tr><td>المحتوى</td><td>من الملازم الرسمية حصراً</td></tr>
       <tr><td>الحالة</td><td>✅ الوحدات 1–4 والرواية مكتملة بشكل كامل</td></tr>
-    </table><span class="vbadge">v1.24-test · versionCode 33 · الوحدات 1–4 + الرواية</span></div>`;
+    </table><span class="vbadge">v1.25-test · versionCode 34 · الوحدات 1–4 + الرواية</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -4495,6 +4495,157 @@ html[data-theme="dark"] .q3-hint,html[data-theme="dark"] .vc-mean,html[data-them
 @media(prefers-reduced-motion:reduce){.tp-ex,.q3-item,.pg-card{transition:none!important;animation:none!important}}
 .bk-trow{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:6px 0}.bk-trow span{background:#fff;border:1px solid #b9cbe8;border-radius:8px;padding:2px 9px;color:var(--bk-blue);font-weight:700}html[data-theme="dark"] .bk-trow span{background:#12283f;color:#cfe2ff}
 </style>
+<!-- smart-teacher-offline: answers only from app material, no internet -->
+<style id="e2027-smart-teacher-css">
+#stFab{position:fixed;inset-inline-end:16px;bottom:18px;z-index:9990;border:0;border-radius:999px;padding:13px 18px;background:var(--grad,linear-gradient(120deg,#1e40af,#6d28d9));color:#fff;font:800 15px inherit;box-shadow:0 12px 30px rgba(30,40,120,.35);cursor:pointer}
+#stPanel{position:fixed;inset:0;z-index:9991;display:none;background:rgba(10,18,38,.45)}
+#stPanel.open{display:block}
+#stBox{position:absolute;inset-inline:0;bottom:0;top:6%;max-width:760px;margin:0 auto;background:var(--paper,#eef2f7);color:var(--ink,#142033);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+#stHead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--wh,#fff);border-bottom:1px solid var(--bd,#e3eaf3)}
+#stHead b{font-size:18px;flex:1}#stHead small{display:block;color:var(--mu,#66788f);font-weight:600;font-size:12px}
+#stClose{border:1px solid var(--bd,#e3eaf3);background:var(--wh,#fff);color:inherit;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer}
+#stMsgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.st-msg{max-width:92%;padding:12px 14px;border-radius:16px;line-height:1.9;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.st-me{align-self:flex-start;background:var(--tl,#1663e0);color:#fff;border-bottom-right-radius:4px}
+.st-bot{align-self:flex-end;background:var(--wh,#fff);border:1px solid var(--bd,#e3eaf3);border-bottom-left-radius:4px;width:92%}
+.st-src{display:block;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd,#e3eaf3);color:var(--mu,#66788f);font-size:12.5px;font-weight:700}
+.st-more{margin-top:8px;border:1px solid var(--bd,#e3eaf3);background:var(--tllt,#eef3fb);color:var(--tl,#1663e0);border-radius:999px;padding:6px 14px;font:800 13px inherit;cursor:pointer}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+.st-chip{border:1px solid var(--bd,#e3eaf3);background:var(--wh,#fff);color:inherit;border-radius:999px;padding:8px 13px;font:700 13.5px inherit;cursor:pointer}
+#stForm{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--wh,#fff);border-top:1px solid var(--bd,#e3eaf3)}
+#stInput{flex:1;border:1.5px solid var(--bd,#e3eaf3);border-radius:14px;padding:12px 14px;font:600 15px inherit;background:var(--paper,#eef2f7);color:inherit;min-width:0}
+#stSend{border:0;border-radius:14px;padding:12px 20px;background:var(--tl,#1663e0);color:#fff;font:800 15px inherit;cursor:pointer}
+</style>
+<button id="stFab" type="button" onclick="stOpen()">🤖 المعلم الذكي</button>
+<div id="stPanel" role="dialog" aria-label="المعلم الذكي">
+ <div id="stBox">
+  <div id="stHead"><b>🤖 المعلم الذكي<small>يجيب من مادة التطبيق فقط — الوحدات 1–4 والرواية · دون إنترنت</small></b><button id="stClose" type="button" onclick="stClose()" aria-label="إغلاق">✕</button></div>
+  <div id="stMsgs"></div>
+  <div class="st-chips" id="stChips"></div>
+  <form id="stForm"><input id="stInput" type="text" autocomplete="off" placeholder="اسأل بالعربية أو الإنجليزية… مثلاً: اشرح الكلام المنقول"><button id="stSend" type="submit">اسأل</button></form>
+ </div>
+</div>
+<script id="e2027-smart-teacher-js">
+(function(){
+'use strict';
+var NOT_FOUND='هذه المعلومة غير موجودة في المحتوى الدراسي المتاح';
+var STOP={'ما':1,'ماذا':1,'كيف':1,'متى':1,'اين':1,'من':1,'هو':1,'هي':1,'عن':1,'في':1,'على':1,'الى':1,'اشرح':1,'شرح':1,'وضح':1,'حل':1,'اجابه':1,'الاجابه':1,'سؤال':1,'اريد':1,'اعطني':1,'اذكر':1,'قارن':1,'الفرق':1,'بين':1,'the':1,'a':1,'an':1,'what':1,'how':1,'when':1,'where':1,'who':1,'is':1,'are':1,'explain':1,'tell':1,'me':1,'about':1,'give':1,'answer':1,'please':1};
+var SYN={'قواعد':['grammar'],'نحو':['grammar'],'قطعه':['passage','نص'],'قطع':['passage'],'روايه':['pride','prejudice','ادب'],'ادب':['pride','prejudice'],'انشاء':['writing'],'تعبير':['writing'],'مفردات':['vocabulary','كلمات'],'كلمات':['vocabulary'],'تمرين':['exercise'],'شخصيه':['character'],'شخصيات':['character'],'ماضي':['past'],'مستقبل':['future'],'مضارع':['present'],'منقول':['reported','speech'],'ندم':['wish','regret'],'سببيه':['causative'],'شرطيه':['conditional'],'شرط':['conditional'],'الزام':['obligation','must'],'ضروره':['must','have to'],'مقارنه':['comparative'],'بادئات':['prefix'],'بوادئ':['prefix'],'كميات':['quantity'],'كميه':['quantity'],'مركبه':['phrasal'],'امريه':['imperative'],'توقع':['should'],'طلبات':['polite','requests'],'مهذبه':['polite'],'اقتراحات':['suggestions'],'عروض':['offers'],'نصيحه':['advice','should'],'معنى':['meaning'],'ترجم':['meaning'],'صحه':['health'],'شرطه':['police'],'سرقه':['robbery','theft'],'رادار':['radar'],'جيم':['gym','fitness'],'لياقه':['fitness'],'مقابله':['interview'],'وظيفه':['job','profession'],'مهنه':['profession'],'حميه':['diet'],'سجائر':['cigarette'],'حوادث':['accidents'],'سيارات':['car'],'بريطانيا':['britain'],'انجليزيه':['english'],'سله':['basketball'],'عمار':['ammar'],'نجله':['najla','najlaa'],'نجلاء':['najla'],'سميره':['samira'],'سلامه':['safety'],'دارسي':['darcy'],'اليزابيث':['elizabeth'],'بينيت':['bennet'],'بينغلي':['bingley'],'ويكهام':['wickham'],'جين':['jane'],'اوستن':['austen']};
+function norm(v){return String(v==null?'':v).toLowerCase().normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/['’]/g,'').replace(/[^\p{L}\p{N}\s-]/gu,' ').replace(/\s+/g,' ').trim();}
+function toks(v){return norm(v).split(' ').filter(function(w){return w.length>1&&!STOP[w];});}
+function expand(ts){var out=ts.slice();ts.forEach(function(t){(SYN[t]||[]).forEach(function(s){norm(s).split(' ').forEach(function(x){if(out.indexOf(x)<0)out.push(x);});});});return out;}
+var INDEX=null;
+function add(rows,kind,title,body,src,keys){body=String(body||'').trim();if(!title||!body)return;rows.push({kind:kind,title:String(title),body:body,src:src||'',keys:keys||'',nt:norm(title),nk:norm((keys||'')+' '+kind),nb:norm(body)});}
+function build(){
+ if(INDEX)return INDEX;var rows=[];
+ try{(window.GRAMMAR_REFERENCE_111.topics||[]).forEach(function(t){
+   var body=(t.rule||[]).map(function(r){return typeof r==='string'?r:(r.ar||r.en||'');}).filter(Boolean).join('\n');
+   add(rows,'شرح قواعد',t.ar,body,'الوحدة '+t.unit+' · شرح القواعد من الملزمة',t.en+' grammar قاعدة');
+ });}catch(e){}
+ try{['phrasal-verbs','imperative'].forEach(function(k){var g=GR[k];if(g)add(rows,'شرح قواعد',g.ar,g.rule,'الوحدة '+g.u+' · شرح القواعد من الملزمة · '+(g.src||''),g.t+' grammar قاعدة');});}catch(e){}
+ try{Object.keys(E2027_TOPICS).forEach(function(un){E2027_TOPICS[un].forEach(function(t){
+   if(t.expl&&t.expl.length)add(rows,t.cat==='r'?'قطعة كتاب':'شرح',t.ar,t.expl.join('\n'),'الوحدة '+un+' · '+(t.src||t.ar),t.en||'');
+   (t.exs||[]).forEach(function(e){(e.items||[]).forEach(function(it){
+     var ans='';if(it.blanks)ans=it.blanks.map(function(b){return (Array.isArray(b)?b[0]:b);}).join(' / ');else ans=it.a||it.answer||'';
+     if(it.q&&ans)add(rows,'تمرين وحله',it.q,'السؤال: '+it.q+(it.opts?'\nالاختيارات: '+it.opts.join(' / '):'')+'\nالحل: '+ans,'الوحدة '+un+' · '+t.ar+' · '+(e.src||''),t.en||'');
+   });});
+ });});}catch(e){}
+ try{UNITS_ALL.forEach(function(u){
+   (u.lessons||[]).forEach(function(l){add(rows,'درس',l.t,(l.ar||'')+'\n'+l.t,'الوحدة '+u.n+' · دروس الوحدة · ص '+l.p,u.ar+' lesson درس');});
+   (u.vocab||[]).forEach(function(g){(g.words||[]).forEach(function(w){add(rows,'مفردات',w.w,w.w+' = '+w.m,'الوحدة '+u.n+' · المفردات · '+g.l,'meaning معنى vocabulary');});});
+   (u.writing||[]).forEach(function(w){add(rows,'إنشاء',w.title,(w.prompt||'')+'\n\n'+(w.model||''),'الوحدة '+u.n+' · إنشاءات الوحدة','writing essay إنشاء تعبير');});
+   (u.exercises||[]).forEach(function(e){add(rows,'تمرين',e.les||e.lbl,e.txt,'الوحدة '+u.n+' · التمارين · ص '+e.p,'exercise تمرين');});
+ });}catch(e){}
+ try{Object.keys(E2027_PG).forEach(function(un){E2027_PG[un].forEach(function(p){
+   var text=(p.paras||[]).map(function(x){return Array.isArray(x)?x.join('\n'):(x.en?x.en+(x.ar?'\n'+x.ar:''):String(x));}).join('\n');
+   add(rows,'قطعة كتاب',p.t,text,'الوحدة '+un+' · قطع الكتاب · كتاب الطالب ص '+p.sb,'passage قطعة نص');
+   (p.exs||[]).forEach(function(e){(e.items||[]).forEach(function(it){
+     if(Array.isArray(it)&&it[0]&&it[2])add(rows,'تمرين قطعة وحله',it[0],'السؤال: '+it[0]+'\nالحل: '+it[2]+(it[1]?'\n'+it[1]:''),'الوحدة '+un+' · قطعة '+p.t+' · تمرين '+e.l+' ص '+e.p,'passage قطعة');
+   });});
+ });});}catch(e){}
+ try{Object.keys(E2027_Q3).forEach(function(un){(E2027_Q3[un].sets||[]).forEach(function(s){(s.items||[]).forEach(function(it){
+   if(Array.isArray(it)&&it[0])add(rows,'تمارين مفردات متنوعة',it[0],it.join(' = '),'الوحدة '+un+' · '+(s.ref||s.title||''),'vocabulary مفردات توصيلات إسقاطات');
+ });});});}catch(e){}
+ try{(E2027_UNSEEN||[]).forEach(function(p,i){
+   add(rows,'قطعة خارجية وزارية','قطعة خارجية وزارية '+(i+1),p[0],'القطع الخارجية الوزارية 2014–2026','unseen passage قطعة خارجية وزارية');
+   (p[1]||[]).forEach(function(qa){if(qa[0]&&qa[1])add(rows,'تمرين قطعة وزارية وحله',qa[0],'السؤال: '+qa[0]+'\nالحل: '+qa[1],'القطع الخارجية الوزارية 2014–2026','unseen passage قطعة خارجية');});
+ });}catch(e){}
+ try{PP_CHARS.forEach(function(c){add(rows,'شخصية رواية',c.name,(c.role||'')+'\n'+(c.facts||[]).join('\n'),'رواية Pride and Prejudice · الشخصيات · '+(c.src||''),'character شخصية رواية pride prejudice');});
+ PP_EVENTS.forEach(function(e){add(rows,'أحداث رواية',e.t,e.d,'رواية Pride and Prejudice · '+(e.src||'الأحداث'),'novel رواية أحداث pride prejudice');});}catch(e){}
+ try{var pp=E2027_LIT_TEXTS.pp;
+   add(rows,'رواية',pp.intro.title_ar+' — '+pp.intro.title_en,pp.intro.paras.map(function(x){return x.join('\n');}).join('\n'),'رواية Pride and Prejudice · المقدمة','novel رواية austen اوستن');
+   pp.sections.forEach(function(s){
+     var body=(s.story||s.paras||[]).map(function(x){return Array.isArray(x)?x.join('\n'):x;}).join('\n');
+     add(rows,'نص رواية',s.title_ar+' — '+s.title_en,body,'رواية Pride and Prejudice · '+s.title_ar,'novel رواية نص pride prejudice');
+     (s.glossary||[]).forEach(function(g){var w=Array.isArray(g)?g[0]:(g.w||g.word||'');var m=Array.isArray(g)?(g[1]||''):(g.m||g.meaning||'');if(w)add(rows,'مفردات رواية',w,w+' = '+m,'رواية Pride and Prejudice · '+s.title_ar+' · المفردات','meaning معنى glossary');});
+   });}catch(e){}
+ try{LIT_EXERCISES.forEach(function(g){(g.items||[]).forEach(function(it){
+   if(it.question&&it.answer)add(rows,'تمرين رواية وحله',it.question,'السؤال: '+it.question+'\nالحل: '+it.answer,'رواية Pride and Prejudice · القسم '+g.section+' · تمرين '+g.letter+' ص '+it.page,'novel رواية تمرين pride prejudice');
+ });});}catch(e){}
+ INDEX=rows;return rows;
+}
+function score(row,ts,phrase){
+ var s=0,hit=0;
+ if(phrase.length>3&&row.nt.indexOf(phrase)>=0)s+=60;
+ if(phrase.length>3&&row.nb.indexOf(phrase)>=0)s+=18;
+ ts.forEach(function(t){
+   var h=false;
+   if(row.nt===t){s+=40;h=true;}
+   else if(row.nt.indexOf(t)>=0){s+=14;h=true;}
+   if(row.nk.indexOf(t)>=0){s+=8;h=true;}
+   if(row.nb.indexOf(t)>=0){s+=2;h=true;}
+   if(h)hit++;
+ });
+ if(ts.length>1&&hit===ts.length)s+=15;
+ if(ts.length&&ts.every(function(t){return row.nt.indexOf(t)>=0;}))s+=30-Math.min(20,row.nt.length/4);
+ return s;
+}
+function excerpt(row,ts){
+ var lines=row.body.split('\n').filter(function(l){return l.trim();});
+ if(lines.length<=12)return{short:row.body,full:''};
+ var picked=lines.filter(function(l){var n=norm(l);return ts.some(function(t){return n.indexOf(t)>=0;});}).slice(0,10);
+ var short=(picked.length>=3?picked:lines.slice(0,10)).join('\n');
+ return{short:short,full:row.body};
+}
+function ask(q){
+ var base=toks(q),ts=expand(base),phrase=norm(q);
+ if(!base.length)return null;
+ var meaning=/معنى|meaning|ترجم/.test(phrase);
+ var who=/^(من|who)\b/.test(phrase),writing=/انشاء|تعبير|writing|essay/.test(phrase);
+ var scored=build().map(function(r){var s=score(r,ts,phrase);if(meaning&&/مفردات/.test(r.kind))s+=25;if(who&&/شخصية/.test(r.kind))s+=35;if(writing&&r.kind==='إنشاء')s+=35;return{r:r,s:s};})
+   .filter(function(x){return x.s>=12;}).sort(function(a,b){return b.s-a.s;});
+ if(!scored.length)return null;
+ var top=scored[0],ex=excerpt(top.r,ts);
+ var related=[];for(var i=1;i<scored.length&&related.length<2;i++){if(scored[i].r.title!==top.r.title)related.push(scored[i].r.title);}
+ return{title:top.r.title,kind:top.r.kind,short:ex.short,full:ex.full,src:top.r.src,related:related};
+}
+var SUGGEST=['اشرح الكلام المنقول','ما معنى bleeding؟','من هي Elizabeth Bennet؟','اشرح الندم I wish','إنشاء حوادث السيارات','قطعة عمار لاعب كرة السلة','Explain reported speech'];
+function esc(v){return String(v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function bubble(cls,html){var d=document.createElement('div');d.className='st-msg '+cls;d.innerHTML=html;var m=document.getElementById('stMsgs');m.appendChild(d);m.scrollTop=m.scrollHeight;return d;}
+function chips(list){var c=document.getElementById('stChips');c.innerHTML='';list.forEach(function(q){var b=document.createElement('button');b.type='button';b.className='st-chip';b.textContent=q;b.onclick=function(){send(q);};c.appendChild(b);});}
+var greeted=false;
+window.stOpen=function(){document.getElementById('stPanel').classList.add('open');
+ if(!greeted){greeted=true;bubble('st-bot','أهلاً بك. أنا المعلم الذكي، أجيب من مادة التطبيق فقط: شرح القواعد من الملزمة، الدروس، قطع الكتاب، المفردات، حلول التمارين، الإنشاءات، ورواية Pride and Prejudice. اسأل بالعربية أو الإنجليزية.');chips(SUGGEST);}
+ setTimeout(function(){document.getElementById('stInput').focus();},80);};
+window.stClose=function(){document.getElementById('stPanel').classList.remove('open');};
+function send(q){
+ q=String(q||'').trim();if(!q)return;
+ bubble('st-me',esc(q));
+ var a=null;try{a=ask(q);}catch(e){a=null;}
+ if(!a){bubble('st-bot',esc(NOT_FOUND)+'<span class="st-src">جرّب سؤالاً من مادة الوحدات 1–4 أو الرواية، مثل: اشرح الكلام المنقول</span>');chips(SUGGEST);return;}
+ var html='<b>'+esc(a.title)+'</b>\n'+esc(a.short);
+ if(a.full)html+='\n<button type="button" class="st-more">عرض النص كاملاً</button>';
+ html+='<span class="st-src">المصدر: '+esc(a.src)+'</span>';
+ var d=bubble('st-bot',html);
+ var btn=d.querySelector('.st-more');
+ if(btn)btn.onclick=function(){d.innerHTML='<b>'+esc(a.title)+'</b>\n'+esc(a.full)+'<span class="st-src">المصدر: '+esc(a.src)+'</span>';};
+ chips(a.related.length?a.related.map(function(t){return t;}):SUGGEST);
+}
+document.getElementById('stForm').addEventListener('submit',function(e){e.preventDefault();var i=document.getElementById('stInput');var q=i.value;i.value='';send(q);});
+document.getElementById('stPanel').addEventListener('click',function(e){if(e.target===this)stClose();});
+window.__stAsk=ask;window.__stCount=function(){return build().length;};
+})();
+</script>
 </body>
 </html>
 
