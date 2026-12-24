@@ -2995,7 +2995,7 @@ function _build(key){
       <tr><td>المركز</td><td>مكتب الوسام · الحلة، بابل</td></tr>
       <tr><td>المحتوى</td><td>من الملازم الرسمية حصراً</td></tr>
       <tr><td>الحالة</td><td>✅ الوحدات 1–4 والرواية مكتملة بشكل كامل</td></tr>
-    </table><span class="vbadge">v1.18-test · versionCode 27 · الوحدات 1–4 + الرواية</span></div>`;
+    </table><span class="vbadge">v1.20-test · versionCode 27 · الوحدات 1–4 + الرواية</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -3069,7 +3069,15 @@ window.e2027ImportProgress=function(){
 // ── اختبار الوحدة العشوائي (من مفردات الوحدة) ──
 let uqState=null;
 function uqBest(n){try{const v=parseInt(localStorage.getItem('e2027-best-'+n)||'0',10);return (v>=0&&v<=100)?v:0;}catch(e){return 0;}}
-function unitQuizHtml(u){return `<div class="uq">
+function uqShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function uqNorm(v){return String(v||'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/^[ .,:;!?]+|[ .,:;!?]+$/g,'').trim();}
+function unitQuizHtml(u){
+  if(u.n===1)return `<div class="uq">
+      <div class="uq-head"><div><b>🎯 اختبار الوحدة الأولى كاملة</b><small>أسئلة نصاً من تمارين كتاب النشاط: قطع الكتاب 5 · القواعد 8 · المفردات إسقاطات وتوصيلات 5 · الإملاء 4 · الإنشاء 3 — المجموع 25 درجة، بأسئلة مختلفة في كل محاولة وتصحيح فوري.</small></div>
+      <span class="uq-best" id="uqbest-1">أفضل نتيجة: ${uqBest(1)}%</span></div>
+      <div class="uq-body" id="uqbody-1"><button class="btn-p" type="button" onclick="startUnitQuiz(1)">🎲 ابدأ اختبار الوحدة الأولى</button></div>
+    </div>`;
+  return `<div class="uq">
       <div class="uq-head"><div><b>🎯 اختبار الوحدة ${u.n} — ${esc(u.ar)}</b><small>10 أسئلة عشوائية من مفردات هذه الوحدة، بترتيب وخيارات مختلفة في كل محاولة.</small></div>
       <span class="uq-best" id="uqbest-${u.n}">أفضل نتيجة: ${uqBest(u.n)}%</span></div>
       <div class="uq-body" id="uqbody-${u.n}"><button class="btn-p" type="button" onclick="startUnitQuiz(${u.n})">🎲 ابدأ الاختبار العشوائي</button></div>
@@ -3078,45 +3086,167 @@ function unitQuizPool(n){
   const u=UNITS_ALL.find(x=>x.n===n);if(!u)return[];
   const all=[];UNITS_ALL.forEach(x=>(x.vocab||[]).forEach(s=>(s.words||[]).forEach(w=>{if(w.w&&w.m)all.push(w);})));
   const own=[];(u.vocab||[]).forEach(s=>(s.words||[]).forEach(w=>{if(w.w&&w.m)own.push(w);}));
-  const usedM=new Set();
-  const pool=[];
+  const usedM=new Set();const pool=[];
   own.forEach(w=>{const m=String(w.m).trim();if(!m||usedM.has(m))return;usedM.add(m);
     const used=new Set([m]),wrongs=[];
-    const cand=all.filter(x=>x.w!==w.w&&x.m).sort(()=>Math.random()-.5);
+    const cand=uqShuffle(all.filter(x=>x.w!==w.w&&x.m));
     for(const c of cand){if(wrongs.length>=3)break;const cm=String(c.m).trim();if(!cm||used.has(cm))continue;used.add(cm);wrongs.push(cm);}
     if(wrongs.length<3)return;
-    pool.push({q:w.w,correct:m,opts:[...wrongs,m].sort(()=>Math.random()-.5)});
+    pool.push({sec:'المفردات',q:w.w,correct:m,opts:uqShuffle([...wrongs,m]),marks:1,type:'mcq'});
   });
-  return pool.sort(()=>Math.random()-.5).slice(0,10);
+  return uqShuffle(pool).slice(0,10);
 }
-function startUnitQuiz(n){const items=unitQuizPool(n);if(!items.length)return;uqState={n:n,items:items,i:0,score:0,answered:false};drawUnitQuiz();}
+function uqTopicItem(sec,src,ins,it){
+  if(it.opts&&typeof it.a==='number')return{sec,src,ins,q:it.q,type:'mcq',opts:uqShuffle(it.opts),correct:it.opts[it.a],marks:1};
+  if(it.blanks&&it.blanks.length)return{sec,src,ins,q:it.q,type:'input',answers:it.blanks.map(b=>Array.isArray(b)?b:[b]),correct:it.blanks.map(b=>(Array.isArray(b)?b[0]:b)).join(' / '),marks:1};
+  return null;
+}
+function uqPick(pool,count,used){
+  const out=[];
+  for(const it of uqShuffle(pool)){
+    if(out.length>=count)break;
+    const k=uqNorm(it.q);if(!k||used.has(k))continue;
+    used.add(k);out.push(it);
+  }
+  return out;
+}
+function unit1TestPool(){
+  const used=new Set();const items=[];
+  // 1) Passages — verbatim Activity Book items already in app (mcq / blank / matching only)
+  const pgPool=[];
+  ((typeof E2027_PG!=='undefined'&&E2027_PG['1'])||[]).forEach(p=>(p.exs||[]).forEach(e=>(e.items||[]).forEach(it=>{
+    const q=it[0],ans=it[2],type=it[3],opts=it[4]||[];
+    if(!q||!ans)return;
+    if(type==='mcq'&&opts.length>1)pgPool.push({sec:'قطع الكتاب',src:p.t+' · تمرين '+e.l,ins:e.ins,q,type:'mcq',opts:uqShuffle(opts),correct:ans,marks:1});
+    else if(type==='match'&&opts.length>1)pgPool.push({sec:'قطع الكتاب',src:p.t+' · تمرين '+e.l,ins:e.ins,q,type:'mcq',opts:uqShuffle(opts),correct:ans,marks:1});
+    else if(type==='blank')pgPool.push({sec:'قطع الكتاب',src:p.t+' · تمرين '+e.l,ins:e.ins,q,type:'input',answers:[[ans]],correct:ans,marks:1});
+  })));
+  items.push(...uqPick(pgPool,5,used));
+  const topics=(typeof E2027_TOPICS!=='undefined'&&E2027_TOPICS['1'])||[];
+  // 2) Grammar — round-robin across grammar topics so the whole unit is covered
+  const grByTopic=topics.filter(t=>t.cat==='g').map(t=>{
+    const pool=[];(t.exs||[]).forEach(e=>(e.items||[]).forEach(it=>{const x=uqTopicItem('القواعد',(e.src||'')+' — '+t.ar,e.ins,it);if(x)pool.push(x);}));
+    return uqShuffle(pool);
+  }).filter(a=>a.length);
+  const gr=[];
+  let round=0;
+  while(gr.length<8&&grByTopic.some(a=>a.length>round)){
+    for(const a of uqShuffle(grByTopic)){
+      if(gr.length>=8)break;
+      const it=a[round];if(!it)continue;
+      const k=uqNorm(it.q);if(used.has(k))continue;
+      used.add(k);gr.push(it);
+    }
+    round++;
+  }
+  items.push(...gr);
+  // 3) Vocabulary drops / matching + 4) Spelling (missing letters), from vocab topic exercises
+  const vocabPool=[],spellPool=[];
+  topics.filter(t=>t.cat==='v').forEach(t=>(t.exs||[]).forEach(e=>{
+    const isSpell=/الناقصة|missing/i.test((e.ins||'')+' '+(e.src||''));
+    (e.items||[]).forEach(it=>{
+      const x=uqTopicItem(isSpell?'الإملاء':'المفردات',e.src||'',e.ins,it);
+      if(x)(isSpell?spellPool:vocabPool).push(x);
+    });
+  }));
+  items.push(...uqPick(vocabPool,5,used));
+  items.push(...uqPick(spellPool,4,used));
+  // 5) Writing prompt — self-check against model answer
+  const u=UNITS_ALL.find(x=>x.n===1);
+  const wr=(u&&u.writing&&u.writing[0])||null;
+  if(wr)items.push({sec:'الإنشاء',src:wr.title,ins:'اكتب الإنشاء ثم قارنه بالحل الكامل وقيّم نفسك',q:wr.prompt,type:'writing',model:wr.model||'',correct:'',marks:3});
+  return items;
+}
+function startUnitQuiz(n){
+  const items=(n===1)?unit1TestPool():unitQuizPool(n);
+  if(!items.length)return;
+  uqState={n:n,items:items,i:0,score:0,answered:false,total:items.reduce((a,x)=>a+(x.marks||1),0),bySec:{}};
+  drawUnitQuiz();
+}
+function uqAward(it,got){
+  uqState.score+=got;
+  const s=uqState.bySec[it.sec]||(uqState.bySec[it.sec]={got:0,total:0});
+  s.got+=got;s.total+=it.marks||1;
+}
 function drawUnitQuiz(){
   const st=uqState;if(!st)return;
   const box=document.getElementById('uqbody-'+st.n);if(!box)return;
   if(st.i>=st.items.length){
-    const pct=Math.round(st.score/st.items.length*100),prev=uqBest(st.n),best=Math.max(pct,prev);
+    const pct=st.total?Math.round(st.score/st.total*100):0,prev=uqBest(st.n),best=Math.max(pct,prev);
     try{localStorage.setItem('e2027-best-'+st.n,String(best));}catch(e){}
     const bs=document.getElementById('uqbest-'+st.n);if(bs)bs.textContent='أفضل نتيجة: '+best+'%';
-    box.innerHTML=`<div class="qres"><span class="sc">${st.score}/${st.items.length}</span>
-      <p>نسبة الإجابة الصحيحة: <b>${pct}%</b>${pct>prev?' · أفضل نتيجة لك!':''}</p>
-      <p style="font-size:17px">${pct>=90?'ممتاز! 🏆':pct>=70?'جيد جداً 🎉':pct>=50?'جيد — راجع المفردات 📖':'تحتاج مراجعة سريعة للمفردات 💪'}</p>
-      <button class="btn-p" type="button" onclick="startUnitQuiz(${st.n})">🎲 اختبار جديد</button></div>`;
+    const secs=Object.keys(st.bySec).map(k=>`<p>${esc(k)}: <b>${st.bySec[k].got}/${st.bySec[k].total}</b></p>`).join('');
+    box.innerHTML=`<div class="qres"><span class="sc">${st.score}/${st.total}</span>
+      <p>النتيجة: <b>${pct}%</b>${pct>prev?' · أفضل نتيجة لك!':''}</p>${secs}
+      <p style="font-size:17px">${pct>=90?'ممتاز! 🏆':pct>=70?'جيد جداً 🎉':pct>=50?'جيد — راجع الأقسام الضعيفة 📖':'تحتاج مراجعة الوحدة 💪'}</p>
+      <button class="btn-p" type="button" onclick="startUnitQuiz(${st.n})">🎲 اختبار جديد بأسئلة مختلفة</button></div>`;
     return;
   }
   const it=st.items[st.i];
-  box.innerHTML=`<div class="qcard"><div class="qprog">السؤال ${st.i+1} من ${st.items.length} · النتيجة: ${st.score}</div>
-    <p class="qq">${esc(it.q)}</p>
-    <div class="qopts">${it.opts.map(o=>`<button class="qo" type="button" data-ok="${o.trim()===it.correct?'1':'0'}" onclick="answerUnitQuiz(this)">${esc(o)}</button>`).join('')}</div>
+  let body='';
+  if(it.type==='mcq'){
+    body=`<div class="qopts">${it.opts.map(o=>`<button class="qo" type="button" dir="auto" data-ok="${uqNorm(o)===uqNorm(it.correct)?'1':'0'}" onclick="answerUnitQuiz(this)">${esc(o)}</button>`).join('')}</div>`;
+  }else if(it.type==='writing'){
+    body=`<textarea class="ix-writing" id="uqwrite" dir="ltr" placeholder="Write your composition here..."></textarea>
+      <button class="btn-p" type="button" onclick="uqRevealWriting()">عرض الحل الكامل والتقييم الذاتي</button><div id="uqmodel"></div>`;
+  }else{
+    const parts=String(it.q).split('____');
+    if(parts.length>1){
+      body=`<p class="qq" dir="ltr">${parts.map((p,pi)=>esc(p)+(pi<parts.length-1?`<input class="q3-in" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-uq-blank="${pi}" aria-label="فراغ ${pi+1}">`:'')).join('')}</p>
+      <button class="btn-p" type="button" onclick="uqCheckInput()">صحّح إجابتي</button>`;
+    }else{
+      body=`<input class="q3-in" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-uq-blank="0" aria-label="الإجابة" style="display:block;margin:8px 0">
+      <button class="btn-p" type="button" onclick="uqCheckInput()">صحّح إجابتي</button>`;
+    }
+  }
+  box.innerHTML=`<div class="qcard"><div class="qprog">${esc(it.sec)} · السؤال ${st.i+1} من ${st.items.length} · الدرجة: ${st.score}/${st.total}${it.src?' · '+esc(it.src):''}</div>
+    ${it.ins?`<p class="qins">${esc(it.ins)}</p>`:''}
+    ${it.type==='input'&&String(it.q).includes('____')?'':`<p class="qq" dir="auto">${esc(it.q)}</p>`}
+    ${body}
     <div id="uqfb"></div></div>`;
+}
+function uqFeedback(ok,correctText){
+  const st=uqState;
+  const fb=document.getElementById('uqfb');
+  if(fb)fb.innerHTML=`<div class="qfb">${ok?'✅ <b>إجابة صحيحة!</b>':'❌ <b>الإجابة الصحيحة:</b> <span dir="ltr">'+esc(correctText)+'</span>'}</div><button class="btn-p" type="button" onclick="nextUnitQuiz()">${st.i===st.items.length-1?'عرض النتيجة':'السؤال التالي ←'}</button>`;
 }
 function answerUnitQuiz(btn){
   const st=uqState;if(!st||st.answered)return;st.answered=true;
   const box=document.getElementById('uqbody-'+st.n);if(!box)return;
   box.querySelectorAll('.qo').forEach(b=>{b.disabled=true;if(b.dataset.ok==='1')b.classList.add('ok');});
-  const ok=btn.dataset.ok==='1';
-  if(ok)st.score++;else{btn.classList.add('no');const it=st.items[st.i];recordMistake({q:it.q,correct:it.correct,wrong:btn.textContent.trim(),opts:it.opts,src:'Unit '+st.n});}
-  const fb=document.getElementById('uqfb');
-  if(fb)fb.innerHTML=`<div class="qfb">${ok?'✅ <b>إجابة صحيحة!</b>':'❌ <b>الإجابة الصحيحة:</b> '+esc(st.items[st.i].correct)}</div><button class="btn-p" type="button" onclick="nextUnitQuiz()">${st.i===st.items.length-1?'عرض النتيجة':'السؤال التالي ←'}</button>`;
+  const ok=btn.dataset.ok==='1';const it=st.items[st.i];
+  uqAward(it,ok?(it.marks||1):0);
+  if(!ok){btn.classList.add('no');recordMistake({q:it.q,correct:it.correct,wrong:btn.textContent.trim(),opts:it.opts,src:'Unit '+st.n+' · '+it.sec});}
+  uqFeedback(ok,it.correct);
+}
+function uqCheckInput(){
+  const st=uqState;if(!st||st.answered)return;st.answered=true;
+  const it=st.items[st.i];
+  const inputs=[...document.querySelectorAll('[data-uq-blank]')];
+  let ok=inputs.length>0;
+  inputs.forEach((inp,pi)=>{
+    const accepted=(it.answers[pi]||[]).map(uqNorm);
+    const good=accepted.includes(uqNorm(inp.value));
+    inp.disabled=true;inp.style.borderColor=good?'#1a9e54':'#d33';inp.style.background=good?'#e8f8ee':'#fdecec';
+    if(!good)ok=false;
+  });
+  uqAward(it,ok?(it.marks||1):0);
+  if(!ok)recordMistake({q:it.q,correct:it.correct,wrong:inputs.map(i=>i.value).join(' / '),opts:[],src:'Unit '+st.n+' · '+it.sec});
+  uqFeedback(ok,it.correct);
+}
+function uqRevealWriting(){
+  const st=uqState;if(!st||st.answered)return;
+  const it=st.items[st.i];
+  const m=document.getElementById('uqmodel');
+  if(m)m.innerHTML=`<div class="wcard-sol"><div class="wcard-solhead"><b>✅ الحل الكامل</b></div><pre class="wcard-model" dir="ltr">${esc(it.model)}</pre></div>
+    <p><b>قيّم إنشاءك بنفسك من 3:</b></p>
+    <div class="qopts">${[0,1,2,3].map(v=>`<button class="qo" type="button" onclick="uqGradeWriting(${v})">${v}</button>`).join('')}</div>`;
+}
+function uqGradeWriting(v){
+  const st=uqState;if(!st||st.answered)return;st.answered=true;
+  const it=st.items[st.i];
+  uqAward(it,Math.max(0,Math.min(it.marks||3,v)));
+  uqFeedback(v>0,'التقييم الذاتي: '+v+' من '+(it.marks||3));
 }
 function nextUnitQuiz(){if(!uqState)return;uqState.i++;uqState.answered=false;drawUnitQuiz();}
 
