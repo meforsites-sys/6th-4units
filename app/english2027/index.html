@@ -3004,7 +3004,7 @@ function _build(key){
   if(key==='units'){
     curUnit=null;
     let h=`<h2 class="pt fu">الوحدات الدراسية</h2>
-    <p class="ps fu d1">اختر وحدة لعرض مادتها الكاملة. <span style="color:var(--ok);font-weight:800">الوحدة الأولى مكتملة بشكل كامل.</span> باقي الوحدات قيد الإضافة.</p>
+    <p class="ps fu d1">اختر وحدة لعرض مادتها الكاملة.</p>
     <div class="utabs" id="unitTabs">`;
     UNITS_ALL.forEach((u,i)=>{
       const theme=UNIT_THEMES[u.n]||{icon:'📘',label:'English'};
@@ -3094,7 +3094,7 @@ function _build(key){
       <tr><td>المركز</td><td>مكتب الوسام · الحلة، بابل</td></tr>
       <tr><td>المحتوى</td><td>من الملازم الرسمية حصراً</td></tr>
       <tr><td>الحالة</td><td>✅ الوحدات 1–4 والرواية مكتملة بشكل كامل</td></tr>
-    </table><span class="vbadge">v1.26-test · versionCode 34 · الوحدات 1–4 + الرواية</span></div>`;
+    </table><span class="vbadge">v1.27-test · versionCode 36 · الوحدات 1–4 + الرواية</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -4503,7 +4503,7 @@ html[data-theme="dark"] .q3-hint,html[data-theme="dark"] .vc-mean,html[data-them
 </style>
 <!-- smart-teacher-offline: answers only from app material, no internet -->
 <style id="e2027-smart-teacher-css">
-#stFab{position:fixed;inset-inline-end:16px;bottom:18px;z-index:9990;border:0;border-radius:999px;padding:13px 18px;background:var(--grad,linear-gradient(120deg,#1e40af,#6d28d9));color:#fff;font:800 15px inherit;box-shadow:0 12px 30px rgba(30,40,120,.35);cursor:pointer}
+#stFab{position:fixed;inset-inline-end:16px;bottom:104px;z-index:9990;width:60px;height:60px;border:0;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:var(--grad,linear-gradient(120deg,#1e40af,#6d28d9));color:#fff;font-size:28px;line-height:1;box-shadow:0 12px 30px rgba(30,40,120,.35);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#stFab:active{cursor:grabbing}
 #stPanel{position:fixed;inset:0;z-index:9991;display:none;background:rgba(10,18,38,.45)}
 #stPanel.open{display:block}
 #stBox{position:absolute;inset-inline:0;bottom:0;top:6%;max-width:760px;margin:0 auto;background:var(--paper,#eef2f7);color:var(--ink,#142033);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
@@ -4522,7 +4522,20 @@ html[data-theme="dark"] .q3-hint,html[data-theme="dark"] .vc-mean,html[data-them
 #stInput{flex:1;border:1.5px solid var(--bd,#e3eaf3);border-radius:14px;padding:12px 14px;font:600 15px inherit;background:var(--paper,#eef2f7);color:inherit;min-width:0}
 #stSend{border:0;border-radius:14px;padding:12px 20px;background:var(--tl,#1663e0);color:#fff;font:800 15px inherit;cursor:pointer}
 </style>
-<button id="stFab" type="button" onclick="stOpen()">🤖 المعلم الذكي</button>
+<button id="stFab" type="button" aria-label="المعلم الذكي" title="المعلم الذكي">🤖</button>
+<script>
+(function(){var b=document.getElementById('stFab');if(!b)return;var KEY='stFabPos',drag=null,moved=false;
+function clamp(x,y){var w=b.offsetWidth||60,h=b.offsetHeight||60;return{x:Math.max(4,Math.min(x,window.innerWidth-w-4)),y:Math.max(4,Math.min(y,window.innerHeight-h-4))};}
+function place(x,y){var p=clamp(x,y);b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.right='auto';b.style.bottom='auto';return p;}
+try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&isFinite(saved.x)&&isFinite(saved.y))place(saved.x,saved.y);}catch(e){}
+b.addEventListener('pointerdown',function(e){var r=b.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY};moved=false;try{b.setPointerCapture(e.pointerId);}catch(err){}});
+b.addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.id)return;if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>6)moved=true;if(moved){place(e.clientX-drag.dx,e.clientY-drag.dy);e.preventDefault();}});
+function end(e){if(!drag||e.pointerId!==drag.id)return;drag=null;if(moved){var r=b.getBoundingClientRect();try{localStorage.setItem(KEY,JSON.stringify({x:r.left,y:r.top}));}catch(err){}setTimeout(function(){moved=false;},50);}}
+b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+b.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();return;}stOpen();});
+window.addEventListener('resize',function(){var r=b.getBoundingClientRect();if(b.style.left)place(r.left,r.top);});
+})();
+</script>
 <div id="stPanel" role="dialog" aria-label="المعلم الذكي">
  <div id="stBox">
   <div id="stHead"><b>🤖 المعلم الذكي<small>يجيب من مادة التطبيق فقط — الوحدات 1–4 والرواية · دون إنترنت</small></b><button id="stClose" type="button" onclick="stClose()" aria-label="إغلاق">✕</button></div>
