@@ -3118,7 +3118,7 @@ function _build(key){
     <div class="statprog fu" id="backupPanel"><div class="statprog-row"><b>💾 نسخة احتياطية من التقدّم</b></div><div class="statprog-foot"><small>انسخ النص واحفظه في مكان آمن، أو الصق نسخة سابقة في المربع ثم اضغط «استرجاع».</small></div><textarea id="bkTextarea" dir="ltr" spellcheck="false" style="width:100%;min-height:90px;margin:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:10px;font-size:11px;font-family:monospace" placeholder='{"app":"e2027-progress","v":1,"data":{ ... }}'></textarea><div class="statprog-foot"><button type="button" onclick="e2027ExportProgress()">تصدير نسخة احتياطية</button><button type="button" onclick="e2027ImportProgress()">استرجاع نسخة احتياطية</button></div></div>
     <div class="about fu d4"><h4>حول التطبيق</h4>
     <p>إعداد الأستاذ علي معز الشلاه، مكتب الوسام، الحلة، بابل. تطبيق إنكليزي السادس الإعدادي ٢٠٢٧: الوحدات ١–٤ ورواية Pride and Prejudice، شرحاً وتمارين واختبارات من المنهج.</p>
-    <span class="vbadge">الإصدار 1.34-test</span></div>`;
+    <span class="vbadge">الإصدار 1.35-test</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -5994,3 +5994,147 @@ ready(function(){
 })();
 </script>
 
+<style id="grammar-cards-v135">
+/* شكل القواعد المعتمد: بطاقة لكل قاعدة، صيغة بسطر يلتف، ألوان ثابتة للعناصر */
+.bk-rulecard{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:11px 12px;margin:8px 0;box-shadow:0 2px 8px rgba(15,23,42,.05);list-style:none;text-align:start}
+html[data-theme="dark"] .bk-rulecard{background:#12283f;border-color:#1e3a5c}
+.bk-rulecard-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bk-rulecard-head b{font-size:16px}
+.bk-rulecard-head span{color:#64748b;font-size:12.5px;font-family:Lato,Arial,sans-serif;direction:ltr}
+.bk-rc-aff .bk-rulecard-head b{color:#0f766e}.bk-rc-neg .bk-rulecard-head b{color:#b91c1c}.bk-rc-q .bk-rulecard-head b{color:#b45309}
+.bk-rulecard .bk-formula{display:flex;flex-wrap:wrap;align-items:center;gap:5px;direction:ltr}
+.bk-fchip{border:0!important;border-radius:999px!important;padding:4px 11px!important;font-weight:800;font-size:13.5px;line-height:1.55;white-space:normal}
+.bk-fchip .en-run{background:transparent!important;color:inherit!important;padding:0!important}
+.bk-f-subj{background:#dbeafe!important;color:#1d4ed8!important}
+.bk-f-aux{background:#ede9fe!important;color:#6d28d9!important}
+.bk-f-verb{background:#dcfce7!important;color:#15803d!important}
+.bk-f-neg{background:#fee2e2!important;color:#b91c1c!important}
+.bk-f-q{background:#fef3c7!important;color:#b45309!important}
+.bk-f-obj{background:#ccfbf1!important;color:#0f766e!important}
+.bk-f-other{background:#f1f5f9!important;color:#334155!important}
+html[data-theme="dark"] .bk-f-other{background:#1e3a5c!important;color:#cfe2ff!important}
+.bk-plus{font-weight:900;color:#94a3b8}
+.bk-rc-example{margin-top:9px;color:#1e40af;font-weight:600;direction:ltr;text-align:left;font-family:Lato,Arial,sans-serif;font-size:14px;line-height:1.65}
+html[data-theme="dark"] .bk-rc-example{color:#9fc2ff}
+.bk-rc-trans{color:#475569;margin-top:2px;font-size:14px;line-height:1.8}
+html[data-theme="dark"] .bk-rc-trans{color:#b6c7dd}
+.bk-note,.bk-note-li{background:#fffbeb!important;border-inline-start:4px solid #f59e0b;border-radius:10px;padding:9px 12px!important;margin:8px 0!important;list-style:none}
+html[data-theme="dark"] .bk-note,html[data-theme="dark"] .bk-note-li{background:rgba(245,158,11,.12)!important}
+.bk-example-li{color:#1e40af;font-weight:600}
+html[data-theme="dark"] .bk-example-li{color:#9fc2ff}
+.g11-example{background:rgba(30,64,175,.05);border-radius:10px;padding:7px 10px;margin:6px 0}
+html[data-theme="dark"] .g11-example{background:rgba(159,194,255,.08)}
+/* جداول مقترنة مظللة بالتناوب */
+.bk-grid:nth-child(even)>span{background:#eef4fb!important}
+html[data-theme="dark"] .bk-grid:nth-child(even)>span{background:#17365c!important}
+.bk-formula-li{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px 12px!important;margin:8px 0!important;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+html[data-theme="dark"] .bk-formula-li{background:#12283f;border-color:#1e3a5c}
+.bk-formula-li .bk-formula{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+</style>
+<script id="grammar-cards-v135-js">
+/* عرض فقط: النص حرفي من الملزمة، إعادة ترتيب/تلوين عناصر الصيغة دون تغيير كلماتها */
+var __bkPendingHeads=null;
+function bkHeadType(t){
+  var s=String(t||'').trim();
+  if(s.length>34||s.indexOf('+')>=0)return null;
+  if(/^(affirmative|إثبات|اثبات|مثبت)/i.test(s)||/\b(affirmative)\b/i.test(s)&&/(اثبات|إثبات|مثبت)/.test(s))return 'aff';
+  if(/^(negative|نفي|منفي)/i.test(s)||/\bnegative\b/i.test(s)&&/(نفي|منفي)/.test(s))return 'neg';
+  if(/^(question|سؤال)/i.test(s)||/\bquestion\b/i.test(s)&&/سؤال/.test(s))return 'q';
+  if(/^(إثبات|اثبات|مثبت)$/.test(s))return 'aff';
+  if(/^(نفي|منفي|النفي)$/.test(s))return 'neg';
+  if(/^(سؤال)$/.test(s))return 'q';
+  return null;
+}
+function bkHeadParts(t){
+  var s=String(t||'').trim();
+  var en=(s.match(/[A-Za-z][A-Za-z ]*[A-Za-z]/)||[''])[0].trim();
+  var ar=s.replace(/[A-Za-z]+/g,'').replace(/\s+/g,' ').trim();
+  return {ar:ar||s,en:en};
+}
+function bkSegClass(seg,idx,total){
+  var s=String(seg||'').trim(),low=s.toLowerCase();
+  if(/(^|\b)(did not|does not|do not|didn't|doesn't|don't|not|never|n't)(\b|$)/.test(low)||/نفي/.test(s))return 'bk-f-neg';
+  if(idx===0&&/^(did|does|do|was|were|will|would|can|could|may|must|have|has|had|is|are|am)\b/.test(low)&&total>2&&/^(did|does|do|was|were)\b/.test(low))return 'bk-f-q';
+  if(/^(s|subject)\b/.test(low)||/فاعل/.test(s)||/^(اسم|جمع|مفرد)/.test(s)||/^(i|we|you|they|he|she|it)(\s*\/\s*(i|we|you|they|he|she|it))*\s*$/.test(low))return 'bk-f-subj';
+  if(/مفعول/.test(s))return 'bk-f-obj';
+  if(/^(v\b|ving|v3|v2|infinitive|verb)/.test(low)||/(فعل|تصريف|مصدر|مجرد|مضارع|ماضي|تكملة)/.test(s)&&!/فاعل|مفعول/.test(s))return 'bk-f-verb';
+  if(/(used to|use to|have|get|had|got|make|made|told|ask|asked|should|will|would|can|could|may|might|must|ought|be|is|are|am|was|were|been|being|do|does|did|if|unless|when|while|as|but|now|to|of|s$)/.test(low))return 'bk-f-aux';
+  return 'bk-f-other';
+}
+function bkFormulaHtml(text){
+  var seg=String(text||'').split('+').map(function(x){return x.trim();}).filter(Boolean);
+  if(/^(تصريف|مفعول|تكملة|فعل مضارع|فعل ماضي)/.test(seg[0]||''))seg=seg.slice().reverse();
+  return '<span class="bk-formula" dir="ltr">'+seg.map(function(x,i){
+    return '<span class="bk-fchip '+bkSegClass(x,i,seg.length)+'" dir="auto">'+bkHl(x)+'</span>';
+  }).join('<span class="bk-plus">+</span>')+'</span>';
+}
+function bkRuleCard(head,body,tag,extra){
+  var type=bkHeadType(head)||'aff',p=bkHeadParts(head);
+  var bodyHtml=bkIsFormula(body)?bkFormulaHtml(body):'<div dir="auto">'+bkHl(body)+'</div>';
+  var ex='';
+  if(extra&&extra.length){
+    ex=extra.map(function(x){
+      var isEn=/[A-Za-z]/.test(x)&&!/[\u0600-\u06FF]/.test(x);
+      return '<div class="'+(isEn?'bk-rc-example':'bk-rc-trans')+'" dir="'+(isEn?'ltr':'auto')+'">'+bkHl(x)+'</div>';
+    }).join('');
+  }
+  return '<'+tag+' class="bk-rulecard bk-rc-'+type+'"><div class="bk-rulecard-head"><b>'+bkHl(p.ar)+'</b>'+(p.en?'<span>'+bkHl(p.en)+'</span>':'')+'</div>'+bodyHtml+ex+'</'+tag+'>';
+}
+function bkFlushHeads(tag){
+  if(!__bkPendingHeads)return '';
+  var h=__bkPendingHeads;__bkPendingHeads=null;
+  return h.heads.map(function(x){return bkRuleCard(x,'',tag||h.tag);}).join('');
+}
+function bkLine(text){
+  var t=String(text||'');
+  var pre=bkFlushHeads('li');
+  if(bkIsFormula(t))return pre+'<li class="bk-formula-li" dir="ltr">'+bkFormulaHtml(t)+'</li>';
+  if(/^\s*(ملاحظة|ملاحظات)/.test(t))return pre+'<li class="bk-note-li" dir="auto">'+bkHl(t)+'</li>';
+  var isEn=/[A-Za-z]/.test(t)&&!/[\u0600-\u06FF]/.test(t)&&/[.!?]\s*$/.test(t.trim());
+  return pre+'<li class="'+(isEn?'bk-example-li':'')+'" dir="auto">'+bkHl(t)+'</li>';
+}
+function bkStack(text,tag){
+  var cells=String(text||'').split('|').map(function(c){return c.trim();}).filter(Boolean);
+  /* صف عناوين (إثبات|نفي|سؤال) يُقرن بصف الصيغ التالي في بطاقات */
+  if(cells.length>=2&&cells.every(function(c){return !!bkHeadType(c);})){
+    var pre=bkFlushHeads(tag);
+    __bkPendingHeads={heads:cells,tag:tag};
+    return pre;
+  }
+  if(__bkPendingHeads&&cells.length===__bkPendingHeads.heads.length){
+    var heads=__bkPendingHeads.heads;__bkPendingHeads=null;
+    return heads.map(function(h,i){return bkRuleCard(h,cells[i],tag);}).join('');
+  }
+  var pre2=bkFlushHeads(tag);
+  /* أول خلية عنوان والباقي قاعدة (+مثال) */
+  if(cells.length>=2&&bkHeadType(cells[0])){
+    return pre2+bkRuleCard(cells[0],cells[1],tag,cells.slice(2));
+  }
+  if(cells.length===2&&bkHeadType(cells[1])){
+    return pre2+bkRuleCard(cells[1],cells[0],tag);
+  }
+  var cols=Math.min(cells.length,4);
+  var cls='bk-trow bk-grid'+(cells.length>4?' bk-grid-many':'');
+  return pre2+'<'+tag+' class="'+cls+'" dir="ltr" style="--bk-cols:'+cols+'">'+cells.map(function(c){
+    return '<span dir="auto">'+(bkIsFormula(c)?bkFormulaHtml(c):bkHl(c))+'</span>';
+  }).join('')+'</'+tag+'>';
+}
+/* صيغ وملاحظات داخل فقرات الشرح الأخرى (مرجع القواعد/بطاقات المواضيع) */
+(function(){
+  function scan(root){
+    var els=(root||document).querySelectorAll('.grx-p,.g11-rule p,.g-rule-line p,.grx-tips li');
+    els.forEach(function(el){
+      if(el.dataset.bkDone)return;
+      var t=(el.textContent||'').trim();
+      if(/^(ملاحظة|ملاحظات)/.test(t)){el.classList.add('bk-note');el.dataset.bkDone='1';return;}
+      if(t.indexOf('+')>=0&&bkIsFormula(t)&&!el.querySelector('button,input')){
+        el.innerHTML=bkFormulaHtml(t);el.dataset.bkDone='1';
+      }
+    });
+  }
+  var pending=false;
+  function queue(){if(pending)return;pending=true;setTimeout(function(){pending=false;scan(document);},100);}
+  if(document.body){new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});queue();}
+  else document.addEventListener('DOMContentLoaded',function(){new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});queue();});
+})();
+</script>
