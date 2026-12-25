@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.alshallah.english2027"
-    android:versionCode="41"
-    android:versionName="1.32-test">
+    android:versionCode="42"
+    android:versionName="1.33-test">
 
     <uses-sdk
         android:minSdkVersion="24"
         android:targetSdkVersion="34" />
 
-    <!-- تطبيق تعليمي يعمل دون إنترنت: لا صلاحيات ولا اتصال -->
+    <!-- صلاحيتان فقط: إنترنت للمعلم المرتبط، وميكروفون للبحث الصوتي عند الطلب -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"

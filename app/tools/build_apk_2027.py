@@ -207,9 +207,11 @@ def main():
     if ("sdkVersion:'%d'" % MIN_SDK) not in badging or \
        ("targetSdkVersion:'%d'" % TARGET_SDK) not in badging:
         die('APK missing uses-sdk (min/target) — refusing to ship')
-    if 'uses-permission' in badging:
-        die('APK unexpectedly requests permissions — refusing to ship')
-    print('      uses-sdk ok: min %d target %d, no permissions' % (MIN_SDK, TARGET_SDK))
+    perms = re.findall(r"uses-permission: name='([^']+)'", badging)
+    allowed = {'android.permission.INTERNET', 'android.permission.RECORD_AUDIO'}
+    if set(perms) - allowed:
+        die('APK requests unexpected permissions %s — refusing to ship' % perms)
+    print('      uses-sdk ok: min %d target %d, permissions %s' % (MIN_SDK, TARGET_SDK, perms))
 
     print('\nAPK :', final_apk)
     print('COPY:', root_copy)

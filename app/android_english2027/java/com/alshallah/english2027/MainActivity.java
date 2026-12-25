@@ -1,9 +1,18 @@
 package com.alshallah.english2027;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -18,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.ArrayList;
 import java.util.Map;
 
 /**
@@ -31,6 +41,9 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private TextToSpeech tts;
+    private SpeechRecognizer speech;
+    private String pendingSpeechLang = "ar-IQ";
+    private static final int REQ_RECORD_AUDIO = 77;
     private volatile boolean ttsReady = false;
 
     /** جسر النطق الأصلي المتاح للويب باسم window.AndroidTTS. */
@@ -64,6 +77,107 @@ public class MainActivity extends Activity {
                     tts.stop();
                 } catch (Exception ignored) {
                 }
+            }
+        }
+    }
+
+
+    /** جسر البحث الصوتي الأصلي المتاح للويب باسم window.AndroidSpeech. */
+    private class AndroidSpeechBridge {
+        @JavascriptInterface
+        public boolean available() {
+            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+        }
+        @JavascriptInterface
+        public boolean start(String lang) {
+            pendingSpeechLang = (lang != null && lang.startsWith("en")) ? "en-US" : "ar-IQ";
+            runOnUiThread(new Runnable() {
+                @Override public void run() { startSpeech(); }
+            });
+            return true;
+        }
+    }
+
+    private void speechError(final String msg) {
+        if (web == null) return;
+        final String js = "window.__voiceError && window.__voiceError("
+                + org.json.JSONObject.quote(msg) + ")";
+        web.post(new Runnable() {
+            @Override public void run() { web.evaluateJavascript(js, null); }
+        });
+    }
+
+    private void startSpeech() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            speechError("البحث الصوتي غير متاح في هذا الجهاز. اكتب كلمة البحث.");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 23
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_RECORD_AUDIO);
+            return;
+        }
+        try {
+            if (speech != null) { speech.destroy(); speech = null; }
+            speech = SpeechRecognizer.createSpeechRecognizer(this);
+            speech.setRecognitionListener(new RecognitionListener() {
+                @Override public void onResults(Bundle results) {
+                    ArrayList<String> list = results.getStringArrayList(
+                            SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (list != null && !list.isEmpty()) {
+                        final String js = "window.__voiceResult && window.__voiceResult("
+                                + org.json.JSONObject.quote(list.get(0)) + ")";
+                        if (web != null) web.post(new Runnable() {
+                            @Override public void run() { web.evaluateJavascript(js, null); }
+                        });
+                    } else {
+                        speechError("لم أسمع شيئاً واضحاً. حاول مرة أخرى أو اكتب كلمة البحث.");
+                    }
+                }
+                @Override public void onError(int error) {
+                    String msg = "تعذر سماع الصوت. حاول مرة أخرى أو اكتب كلمة البحث.";
+                    if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)
+                        msg = "لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات التطبيق أو اكتب كلمة البحث.";
+                    else if (error == SpeechRecognizer.ERROR_NETWORK
+                            || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT)
+                        msg = "البحث الصوتي يحتاج إنترنت في هذا الجهاز. اتصل ثم حاول، أو اكتب كلمة البحث.";
+                    else if (error == SpeechRecognizer.ERROR_NO_MATCH
+                            || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                        msg = "لم أسمع شيئاً واضحاً. حاول مرة أخرى أو اكتب كلمة البحث.";
+                    speechError(msg);
+                }
+                @Override public void onReadyForSpeech(Bundle p) {}
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float v) {}
+                @Override public void onBufferReceived(byte[] b) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onPartialResults(Bundle p) {}
+                @Override public void onEvent(int t, Bundle p) {}
+            });
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, pendingSpeechLang);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, pendingSpeechLang);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            speech.startListening(intent);
+        } catch (Exception e) {
+            speechError("البحث الصوتي غير متاح حالياً. اكتب كلمة البحث.");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_RECORD_AUDIO) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startSpeech();
+            } else {
+                speechError("لم يُسمح باستخدام الميكروفون. اسمح به من إعدادات التطبيق أو اكتب كلمة البحث.");
             }
         }
     }
@@ -104,6 +218,7 @@ public class MainActivity extends Activity {
         });
 
         web.addJavascriptInterface(new AndroidTTSBridge(), "AndroidTTS");
+        web.addJavascriptInterface(new AndroidSpeechBridge(), "AndroidSpeech");
 
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
@@ -214,6 +329,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (speech != null) {
+            try { speech.destroy(); } catch (Exception ignored) {}
+            speech = null;
+        }
         if (tts != null) {
             try {
                 tts.stop();
