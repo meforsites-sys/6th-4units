@@ -3118,7 +3118,7 @@ function _build(key){
     <div class="statprog fu" id="backupPanel"><div class="statprog-row"><b>💾 نسخة احتياطية من التقدّم</b></div><div class="statprog-foot"><small>انسخ النص واحفظه في مكان آمن، أو الصق نسخة سابقة في المربع ثم اضغط «استرجاع».</small></div><textarea id="bkTextarea" dir="ltr" spellcheck="false" style="width:100%;min-height:90px;margin:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:10px;font-size:11px;font-family:monospace" placeholder='{"app":"e2027-progress","v":1,"data":{ ... }}'></textarea><div class="statprog-foot"><button type="button" onclick="e2027ExportProgress()">تصدير نسخة احتياطية</button><button type="button" onclick="e2027ImportProgress()">استرجاع نسخة احتياطية</button></div></div>
     <div class="about fu d4"><h4>حول التطبيق</h4>
     <p>إعداد الأستاذ علي معز الشلاه، مكتب الوسام، الحلة، بابل. تطبيق إنكليزي السادس الإعدادي ٢٠٢٧: الوحدات ١–٤ ورواية Pride and Prejudice، شرحاً وتمارين واختبارات من المنهج.</p>
-    <span class="vbadge">الإصدار 1.35-test</span></div>`;
+    <span class="vbadge">الإصدار 1.36-test</span></div>`;
     refreshProgressUI();
     return;
   }
@@ -6136,5 +6136,207 @@ function bkStack(text,tag){
   function queue(){if(pending)return;pending=true;setTimeout(function(){pending=false;scan(document);},100);}
   if(document.body){new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});queue();}
   else document.addEventListener('DOMContentLoaded',function(){new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});queue();});
+})();
+</script>
+
+<style id="grammar-tts-v136">
+/* سماعة واحدة لكل بطاقة + كل جملة في سطر */
+.bk-card-done{position:relative}
+.bk-card-done .tts-sentence-btn,.bk-card-done .spk{display:none!important}
+.bk-card-spk{position:absolute;top:6px;inset-inline-end:6px;z-index:3;border:0;background:#e0f2fe;color:#075985;border-radius:999px;width:30px;height:30px;cursor:pointer;font-size:15px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.bk-card-spk:active{transform:scale(.94)}
+.bk-sent-line{display:block;direction:ltr;text-align:left;margin:2px 0}
+li.bk-example-li{direction:ltr;text-align:left}
+</style>
+<script id="grammar-tts-v136-js">
+/* v1.36: اتجاه جداول القواعد الصحيح (شرطية/منقول/كل الوحدات) + سماعة واحدة لكل بطاقة
+   + كل جملة في سطر + صوت رجل أبطأ وأدق. النص حرفي، التغيير في العرض والنطق فقط. */
+function bkEnWords(t){return (String(t||'').match(/[A-Za-z][A-Za-z']+/g)||[]).length;}
+function bkArChars(t){return (String(t||'').match(/[\u0600-\u06FF]/g)||[]).length;}
+function bkSplitSentences(t){
+  var s=String(t||'').trim(); if(!s)return [];
+  var parts=[];
+  var arrowParts=s.split(/\s*→\s*/);
+  if(arrowParts.length>1&&(!/[.!?]/.test(s)||arrowParts.some(function(x){return bkEnWords(x)<2;})))arrowParts=[s];
+  arrowParts.forEach(function(chunk,ci){
+    chunk.split(/\s+\/\s+/).forEach(function(seg){
+      seg=seg.trim(); if(!seg)return;
+      var subs=seg.split(/(?<=[.!?])\s+(?=[A-Z"“])/);
+      subs.forEach(function(x){x=x.trim(); if(x)parts.push((ci>0&&parts.length?'→ ':'')+x);});
+    });
+  });
+  return parts.length?parts:[s];
+}
+function bkCellHtml(c){
+  if(bkIsFormula(c))return bkFormulaHtml(c);
+  var en=bkEnWords(c),ar=bkArChars(c);
+  if(en>=3&&ar===0){
+    var sents=bkSplitSentences(c);
+    if(sents.length>1)return sents.map(function(x){return '<span class="bk-sent-line" dir="ltr">'+bkHl(x)+'</span>';}).join('');
+  }
+  return bkHl(c);
+}
+var __bkTableDir=null;
+function bkRowDir(cells){
+  var joined=cells.join(' ');
+  var hasAr=/[\u0600-\u06FF]/.test(joined);
+  /* مخططات الشرطية: عبارة if أولاً من اليمين كما في الملزمة العربية،
+     وكل صيغة داخل خليتها تُقرأ من اليسار */
+  var cond=cells.some(function(c){return /^if$/i.test(c.trim());})
+    ||cells.some(function(c){return /^(present|past|future)\s+(simple|perfect|continuous)$/i.test(c.trim());})
+    ||(cells.filter(function(c){return bkIsFormula(c);}).length>=2&&/\b(will|would)\b/i.test(joined));
+  if(cond){__bkTableDir={dir:'rtl',cols:cells.length};return 'rtl';}
+  if(!hasAr){
+    if(__bkTableDir)return __bkTableDir.dir;
+    return 'ltr';
+  }
+  /* صف صيغة سؤال إنجليزية مقسمة خلايا: Would | You | فعل | ? يبقى من اليسار */
+  var first=cells[0].trim().split('/')[0].trim();
+  if(/^(would|could|can|may|shall|let’s|let's|we|i|\d+)$/i.test(first)&&cells.some(function(c){return /فعل/.test(c);})){__bkTableDir=null;return 'ltr';}
+  /* جداول الملزمة العربية (منقول/سببية/إلزام/مقارنة...): أول خلية مخزنة هي الأيمن */
+  __bkTableDir={dir:'rtl',cols:cells.length};
+  return 'rtl';
+}
+function bkLine(text){
+  __bkTableDir=null;
+  var t=String(text||'');
+  var pre=bkFlushHeads('li');
+  if(bkIsFormula(t))return pre+'<li class="bk-formula-li" dir="ltr">'+bkFormulaHtml(t)+'</li>';
+  if(/^\s*(ملاحظة|ملاحظات)/.test(t))return pre+'<li class="bk-note-li" dir="auto">'+bkHl(t)+'</li>';
+  var en=bkEnWords(t),ar=bkArChars(t);
+  if(en>=3&&ar===0){
+    var sents=bkSplitSentences(t.replace(/^[•*]\s*/,''));
+    return pre+sents.map(function(x){
+      return '<li class="bk-example-li" dir="ltr">'+bkHl(x)+'</li>';
+    }).join('');
+  }
+  return pre+'<li dir="auto">'+bkHl(t)+'</li>';
+}
+function bkStack(text,tag){
+  var cells=String(text||'').split('|').map(function(c){return c.trim();}).filter(Boolean);
+  if(cells.length>=2&&cells.every(function(c){return !!bkHeadType(c);})){
+    var pre=bkFlushHeads(tag);
+    __bkPendingHeads={heads:cells,tag:tag};
+    return pre;
+  }
+  if(__bkPendingHeads&&cells.length===__bkPendingHeads.heads.length){
+    var heads=__bkPendingHeads.heads;__bkPendingHeads=null;
+    return heads.map(function(h,i){return bkRuleCard(h,cells[i],tag);}).join('');
+  }
+  var pre2=bkFlushHeads(tag);
+  if(cells.length>=2&&bkHeadType(cells[0])){
+    return pre2+bkRuleCard(cells[0],cells[1],tag,cells.slice(2));
+  }
+  if(cells.length===2&&bkHeadType(cells[1])){
+    return pre2+bkRuleCard(cells[1],cells[0],tag);
+  }
+  var cols=Math.min(cells.length,4);
+  var cls='bk-trow bk-grid'+(cells.length>4?' bk-grid-many':'');
+  return pre2+'<'+tag+' class="'+cls+'" dir="'+bkRowDir(cells)+'" style="--bk-cols:'+cols+'">'+cells.map(function(c){
+    return '<span dir="auto">'+bkCellHtml(c)+'</span>';
+  }).join('')+'</'+tag+'>';
+}
+/* ─── النطق: صوت رجل، أبطأ (0.82)، طبقة أخفض، جمل متتابعة بوقفات ─── */
+(function(){
+  function cleanForTts(t){
+    return String(t||'')
+      .replace(/→/g,'. ')
+      .replace(/_{2,}/g,' ')
+      .replace(/\s+\/\s+/g,' or ')
+      .replace(/[“”"]/g,'')
+      .replace(/\s+/g,' ').trim();
+  }
+  function partsOf(t){
+    var raw=String(t==null?'':t).split(/\n+/).map(cleanForTts).filter(Boolean);
+    var out=[];
+    raw.forEach(function(p){
+      p.split(/(?<=[.!?])\s+(?=[A-Z])/).forEach(function(x){x=x.trim();if(x)out.push(x);});
+    });
+    return out;
+  }
+  function maleVoice(vs){
+    var en=(vs||[]).filter(function(v){return /^en([-_]|$)/i.test(v.lang||'');});
+    if(!en.length)return null;
+    function score(v){
+      var n=(v.name||'').toLowerCase(),s=0;
+      if(/female|zira|samantha|victoria|karen|moira|fiona|serena|allison|ava|susan|catherine|joanna|salli|amy|emma|nicole|veena|heera/.test(n))s-=100;
+      if(/\bmale\b|david|daniel|george|guy|christopher|eric|brian|arthur|fred|alex|thomas|oliver|ryan|matthew|justin|joey|kevin|aaron|gordon|rishi|lee\b/.test(n))s+=60;
+      if(/-x-(iom|tpd|rjs|fis|jfn)\b/.test(n))s+=50; /* أصوات رجالية في محرك Google */
+      if(/-x-(sfg|iol|gba|gbb|auc|aub)\b/.test(n))s-=40;
+      if(v.localService)s+=5;
+      try{if(window.e2027&&window.e2027.voice==='gb'&&/en-gb/i.test(v.lang))s+=10;
+          else if(/en-us/i.test(v.lang))s+=10;}catch(e){}
+      return s;
+    }
+    en.sort(function(a,b){return score(b)-score(a);});
+    return en[0];
+  }
+  window.speakEN=function(t,r){
+    var parts=partsOf(t); if(!parts.length)return false;
+    var rate=(window.e2027&&window.e2027.rate==='slow')?0.68:0.82;
+    try{
+      if(window.AndroidTTS&&window.AndroidTTS.available()){
+        if(window.AndroidTTS.speakQueue){window.AndroidTTS.speakQueue(parts.join('\n'),rate);return true;}
+        window.AndroidTTS.speak(parts.join('. '),rate);return true;
+      }
+    }catch(e){}
+    if(!('speechSynthesis' in window)){alert('النطق الصوتي غير مدعوم على هذا الجهاز.');return false;}
+    var s=window.speechSynthesis;
+    try{s.cancel();}catch(e){}
+    var voice=maleVoice(s.getVoices()||[]);
+    parts.forEach(function(p){
+      var u=new SpeechSynthesisUtterance(p);
+      u.lang=(voice&&voice.lang)||'en-US';
+      u.rate=rate; u.pitch=0.85; u.volume=1;
+      if(voice)u.voice=voice;
+      s.speak(u);
+    });
+    return true;
+  };
+  window.speakEn=function(text){return window.speakEN(text);};
+})();
+/* ─── سماعة واحدة لكل بطاقة تنطق جملها بالتتابع ─── */
+(function(){
+  if(typeof document==='undefined')return;
+  var CARD_SEL='.tp-expl>ul>li,.bk-rulecard,.grx-card,.g-card,.tp-ex,.q3-item,.ix-item,.ix-lit-item,#pb .mcard,#pb .wcard';
+  function cardSentences(card){
+    var clone=card.cloneNode(true);
+    clone.querySelectorAll('button,input,select,textarea,.bk-rulecard-head,.bk-formula,script,style').forEach(function(x){x.remove();});
+    var lines=(clone.innerText||clone.textContent||'').split(/\n+/);
+    var out=[];
+    lines.forEach(function(line){
+      line=line.replace(/\s+/g,' ').trim().replace(/^[•*]\s*/,'').replace(/^\d+[.)-]\s*/,'');
+      if(!line)return;
+      bkSplitSentences(line).forEach(function(sent){
+        var en=bkEnWords(sent),ar=bkArChars(sent);
+        if(en>=3&&ar<=en&&!(/→/.test(sent)&&!/[.!?]/.test(sent))){
+          var c=sent.replace(/^→\s*/,'').replace(/_{2,}/g,' ').trim();
+          if(c&&out[out.length-1]!==c)out.push(c);
+        }
+      });
+    });
+    return out.slice(0,12);
+  }
+  function process(root){
+    var cards=(root||document).querySelectorAll(CARD_SEL);
+    cards.forEach(function(card){
+      if(card.dataset.cardSpk)return;
+      if(card.querySelector(CARD_SEL))return; /* البطاقات الداخلية أولاً */
+      card.dataset.cardSpk='1';
+      card.classList.add('bk-card-done');
+      card.querySelectorAll('*').forEach(function(el){el.dataset.ttsDone='1';});
+      var sents=cardSentences(card);
+      if(!sents.length)return;
+      var b=document.createElement('button');
+      b.type='button';b.className='bk-card-spk';b.textContent='🔊';
+      b.title='استمع لجمل البطاقة';b.setAttribute('aria-label','استمع لجمل البطاقة');
+      b.onclick=function(e){e.stopPropagation();e.preventDefault();window.speakEN(sents.join('\n'));};
+      card.appendChild(b);
+    });
+  }
+  var pending=false;
+  function queue(){if(pending)return;pending=true;setTimeout(function(){pending=false;process(document);},120);}
+  function start(){new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});queue();}
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>

@@ -14,6 +14,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -56,15 +57,31 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean speak(String text, double rate) {
+            return speakQueue(text, rate);
+        }
+
+        /** ينطق الجمل متتابعة (سطر لكل جملة) بصوت رجل وبسرعة أبطأ وطبقة أخفض. */
+        @JavascriptInterface
+        public boolean speakQueue(String text, double rate) {
             if (!ttsReady || tts == null || text == null || text.trim().length() == 0) {
                 return false;
             }
             try {
-                float r = (rate > 0.1f && rate < 4.0f) ? (float) rate : 0.9f;
+                float r = (rate > 0.1f && rate < 4.0f) ? (float) rate : 0.82f;
                 tts.setSpeechRate(r);
-                tts.setLanguage(Locale.US);
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "e2027");
-                return true;
+                tts.setPitch(0.85f);
+                pickMaleVoice();
+                String[] parts = text.split("\n+");
+                boolean first = true;
+                int i = 0;
+                for (String part : parts) {
+                    String t = part.trim();
+                    if (t.length() == 0) continue;
+                    tts.speak(t, first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+                            null, "e2027-" + (i++));
+                    first = false;
+                }
+                return !first;
             } catch (Exception e) {
                 return false;
             }
@@ -81,6 +98,42 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    /** يختار صوتاً رجالياً إنجليزياً إن توفر في محرك النطق، وإلا يبقي الافتراضي. */
+    private void pickMaleVoice() {
+        try {
+            tts.setLanguage(Locale.US);
+            java.util.Set<Voice> voices = tts.getVoices();
+            if (voices == null) return;
+            Voice best = null;
+            int bestScore = 0;
+            for (Voice v : voices) {
+                if (v == null || v.getLocale() == null) continue;
+                if (!"en".equals(v.getLocale().getLanguage())) continue;
+                String n = v.getName() == null ? "" : v.getName().toLowerCase(Locale.US);
+                int score = 1;
+                if (n.contains("female") || n.contains("zira") || n.contains("samantha")
+                        || n.contains("-x-sfg") || n.contains("-x-iol")
+                        || n.contains("-x-gba") || n.contains("-x-gbb")) score -= 100;
+                if (n.contains("male") || n.contains("david") || n.contains("daniel")
+                        || n.contains("george") || n.contains("guy") || n.contains("brian")
+                        || n.contains("arthur") || n.contains("fred") || n.contains("alex")
+                        || n.contains("-x-iom") || n.contains("-x-tpd")
+                        || n.contains("-x-rjs") || n.contains("-x-fis")) score += 60;
+                if (v.getFeatures() != null) {
+                    for (String f : v.getFeatures()) {
+                        if (f != null && f.toLowerCase(Locale.US).contains("male")
+                                && !f.toLowerCase(Locale.US).contains("female")) score += 40;
+                    }
+                }
+                if ("US".equals(v.getLocale().getCountry())) score += 10;
+                if (!v.isNetworkConnectionRequired()) score += 5;
+                if (score > bestScore) { bestScore = score; best = v; }
+            }
+            if (best != null && bestScore > 1) tts.setVoice(best);
+        } catch (Exception ignored) {
+        }
+    }
 
     /** جسر البحث الصوتي الأصلي المتاح للويب باسم window.AndroidSpeech. */
     private class AndroidSpeechBridge {
