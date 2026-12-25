@@ -3214,8 +3214,7 @@ function uqShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 function uqNorm(v){return String(v||'').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/^[ .,:;!?]+|[ .,:;!?]+$/g,'').trim();}
 function unitQuizHtml(u){
   const lit={1:'الأدب: القسمان 1+2',2:'الأدب: القسمان 3+4',3:'الأدب: القسمان 5+6',4:'الأدب: منوّع من الأقسام الستة كلها'}[u.n]||'';
-  const desc=u.n===4?'قطعة خارجية وزارية 5 · قطع الكتاب من الوحدة الرابعة فقط 5 · القواعد 8 مراجعة من مواضيع الوحدات 1–3 وتمارينها · إسقاطات وتوصيلات 5 وإملاء 4 مراجعة من الوحدات 1–3 · '+lit+' 5 · إنشاء الوحدة الرابعة فقط 3 — المجموع 35 درجة، بأسئلة مختلفة في كل محاولة وتصحيح فوري.'
-    :'قطعة خارجية وزارية 5 · قطع الكتاب 5 بالتساوي والتنوع · القواعد 8 من مواضيع الوحدة وتمارينها · إسقاطات وتوصيلات 5 · إملاء 4 · '+lit+' 5 · إنشاء الوحدة 3 — المجموع 35 درجة، بأسئلة مختلفة في كل محاولة وتصحيح فوري.';
+  const desc='';
   return `<div class="uq">
       <div class="uq-head"><div><b>🎯 اختبار الوحدة ${u.n} كاملة</b><small>${desc}</small></div>
       <span class="uq-best" id="uqbest-${u.n}">أفضل نتيجة: ${uqBest(u.n)}%</span></div>
@@ -6550,3 +6549,260 @@ function bkStack(text,tag){
   }).join('')+'</'+tag+'>';
 }
 </script>
+<style id="changes-140">
+html{font-size:14px!important}body{font-size:14px!important;line-height:1.65!important}
+.bar{min-height:46px!important;height:46px!important;padding:4px 8px!important;gap:6px!important}
+.bar .logo{width:34px!important;height:34px!important;font-size:15px!important;border-radius:10px!important}
+.bar-t{font-size:15px!important;line-height:1.25!important}.bar-t small{font-size:10px!important}
+.bar .bb,.bar .home-tab{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:10px!important}
+.bar .ht-lbl{display:none!important}
+main{padding-top:52px!important}.panel{padding:8px!important}.pnav{margin:0 0 6px!important;padding:4px 6px!important;min-height:34px!important}
+.pt{font-size:24px!important;margin:4px 0 8px!important}.ps{font-size:13px!important}
+.vgrid,.aw-grid{gap:8px!important}.vc,.aw-card,.utab,.wcard,.lcard,.qcard{padding:10px!important;margin:6px 0!important}
+.umc b,.utab-copy b{font-size:14px!important}.umc .aw-ico{font-size:20px!important;padding:6px!important}
+#pb p,#pb li,.qq,.qins,.wcard-body,.lcard p,.lcard li{font-size:13.5px!important;line-height:1.75!important}
+input,textarea,select,button{font-size:13.5px!important}
+.vv-nav [data-vv-nav="home"],.vv-nav [data-vv-nav="search"]{display:none!important}
+.vv-nav{grid-template-columns:repeat(4,1fr)!important;min-height:54px!important;padding:4px 8px!important}
+.vv-nav button{font-size:11px!important;padding:3px!important}.vv-nav svg{width:20px!important;height:20px!important}
+table{width:100%!important;font-size:12px!important}td,th{padding:5px 6px!important;line-height:1.5!important}
+.bk-trow,.bk-grid,.bk-diagram-line{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:5px!important;overflow-x:auto!important;align-items:stretch!important}
+.bk-trow>* ,.bk-grid>*{flex:1 1 105px!important;min-width:95px!important;max-width:100%!important;overflow-wrap:anywhere!important}
+.bk-cell-wide{flex:2 1 190px!important}
+.study-tip{border:1px solid var(--bd,#dbe4ee);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--card,#fff)}
+.study-tip>h4{margin:0 0 6px!important;font-size:15px!important;color:var(--tl,#0f766e)}
+.study-tip-body{display:block!important;width:100%!important;font-size:13.5px!important;line-height:1.8!important}
+.writing-guide{border:1px solid #bfe3dc;background:#f2fbf8;border-radius:12px;padding:10px 12px;margin:8px 0}
+.writing-guide h4{margin:0 0 6px;font-size:14px}.writing-guide li{margin:3px 0}
+.uq80-item{border:1px solid var(--bd,#dbe4ee);border-radius:12px;padding:10px;margin:8px 0;background:var(--card,#fff)}
+.uq80-item .qq{margin:4px 0}.uq80-sol{border-top:1px dashed #94a3b8;margin-top:8px;padding-top:8px;color:#166534}
+.uq80-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.lit-only-card{display:block;width:100%;text-align:center;padding:22px 14px;border-radius:16px;border:1px solid var(--bd,#dbe4ee);background:var(--card,#fff);cursor:pointer}
+.lit-only-card b{font-size:24px}.lit-only-card small{display:block;margin-top:6px;color:var(--mu,#64748b)}
+.search-scope{display:flex;gap:6px;margin:8px 0}.search-scope button{border:1px solid var(--bd,#ccc);border-radius:999px;padding:5px 12px;background:var(--card,#fff)}
+.search-scope button.on{background:var(--tl,#0f766e);color:#fff}
+</style>
+<script id="changes-140-js">
+(function(){
+'use strict';
+var origShowSection=window.showSection, origUnitTestPool=window.unitTestPool, origWritingHtml=window.writingHtml;
+var litOpen=false, searchScope='all';
+function esc2(s){return typeof esc==='function'?esc(s):String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* 2) الرئيسية = بطاقات الوحدات، الترحيب عند الدخول فقط */
+window.goHome=function(){var w=document.getElementById('welcomeScreen');if(w)w.style.display='none';document.body.classList.add('app-started');litOpen=false;origShowSection('units');};
+window.showHome=window.goHome; window.showWelcome=window.goHome;
+/* 5) الأدب: بطاقة الرواية فقط، والنقر يفتح التفاصيل */
+window.showSection=function(key){
+  if(key==='home'){window.goHome();return;}
+  if(key!=='literature')litOpen=false;
+  if(key==='literature'&&!litOpen){
+    origShowSection('literature');
+    var pb=document.getElementById('pb');
+    if(pb)pb.innerHTML='<h2 class="pt fu">الأدب</h2><button type="button" class="lit-only-card fu" id="litOnlyCard"><b dir="ltr">Pride and Prejudice</b><small>الرواية · اضغط لعرض التفاصيل والشخصيات والقصة والتمارين</small></button>';
+    var c=document.getElementById('litOnlyCard');
+    if(c)c.onclick=function(){litOpen=true;window.showSection('literature');};
+    return;
+  }
+  origShowSection(key);
+  if(key==='literature'&&litOpen&&typeof sLV==='function')setTimeout(function(){sLV('texts');},30);
+};
+/* 3) إرشاد كتابة الإنشاء داخل البطاقة قبل المطلوب */
+var GUIDES=[
+ [/cigarette|سجائر/i,'These questions may help you.',['How harmful are cigarettes to the health of smokers and passive smokers?','Where can cigarette advertisements be seen? Who sees them? Do children and young people see them?','What sort of message do cigarette advertisements give? Do they show successful, popular, attractive people smoking? Do they mention the dangers of smoking?','Are young people easily influenced? Could they be influenced by cigarette advertisements?','How common is smoking among young people?','Do adults smoking in public set a bad example to children and teenagers?','Would making life harder for smokers make them give up?']],
+ [/road safety|سلامة.*طريق|حوادث/i,'Review Exercises A and B and look at the paragraph headings to help you organize your own ideas.',['valuables · speeding · parking · lights · keys · driving licence · brakes','اكتب نصيحة في عمود وسببها أو مثالها في العمود المقابل، ثم رتّب النصائح في فقرات.']],
+ [/ahmed|security guard|job interview|وظيفة|مقابلة/i,'يجب أن يكون الإنشاء على فقرتين.',['استخدم should / shouldn’t خمس مرات على الأقل.','الفقرة الأولى: موعد المقابلة ووقت المغادرة والوصول مبكراً.','الفقرة الثانية: اللباس والسيرة الذاتية والثقة والابتسام.']],
+ [/email|e-mail|course abroad|summer|إيميل|كورس/i,'The following notes will be useful.',['Suggest the month when you’d like to go and how long you’d like to go for.','Describe the choice of locations.','Suggest the location you’d prefer. Give reasons for your preference.','Say you are open to suggestions about location.','Suggest the type of accommodation you would prefer. Give reasons.','Talk about the prices. Say that you know it will be expensive, but you think it will be worth it.']],
+ [/britain|studying english|بريطانيا/i,'These notes may help you:',['you can hear people speaking English all day, in many different situations','lots of opportunities to practise speaking, especially if staying with a British family','watch TV and films in English and listen to radio','read English newspapers, advertisements, notices','observe British way of life','possibly stay with British family']]
+];
+if(typeof origWritingHtml==='function'){
+  window.writingHtml=function(items){
+    var html=origWritingHtml(items);
+    if(!items||!items.length)return html;
+    var tmp=document.createElement('div');tmp.innerHTML=html;
+    Array.prototype.forEach.call(tmp.querySelectorAll('.wcard'),function(card,i){
+      var w=items[i]||{}, hay=(w.title||'')+' '+(w.prompt||'');
+      var g=null;GUIDES.forEach(function(x){if(!g&&x[0].test(hay))g=x;});
+      var d=document.createElement('div');d.className='writing-guide';
+      d.innerHTML='<h4>✍️ قبل أن تكتب: كيف تكتب هذا الإنشاء؟</h4>'
+        +(g?'<p dir="ltr" style="text-align:left"><b>'+esc2(g[1])+'</b></p><ul>'+g[2].map(function(x){return '<li dir="auto">'+esc2(x)+'</li>';}).join('')+'</ul>':'')
+        +'<ul><li>رتّب الأفكار أو الأسئلة أو الملاحظات أعلاه بنفس تسلسلها قبل الكتابة.</li><li>اكتب 100–120 كلمة في فقرات واضحة، وابدأ بجملة افتتاحية واختم بخلاصة أو رأي.</li><li>استخدم كلمات الوحدة والتراكيب المطلوبة في السؤال، ثم راجع الإملاء وعلامات الترقيم.</li></ul>';
+      var body=card.querySelector('.wcard-body'), prompt=card.querySelector('.wcard-prompt');
+      if(body&&prompt)body.insertBefore(d,prompt);else if(body)body.insertBefore(d,body.firstChild);
+    });
+    return tmp.innerHTML;
+  };
+}
+/* 1) اختبار 80 درجة بلا تصحيح، والحلول بعد 60 دقيقة */
+function pool80(n){
+  var quotas={'قطعة خارجية وزارية':10,'قطع الكتاب':10,'القواعد':20,'إسقاطات وتوصيلات':12,'الإملاء':8,'الأدب':10};
+  var got={},used={},items=[],writing=null;
+  for(var round=0;round<8;round++){
+    var pool=origUnitTestPool(n)||[];
+    pool.forEach(function(it){
+      if(it.type==='writing'){if(!writing)writing=it;return;}
+      var k=String(it.q||'').toLowerCase().replace(/\s+/g,' ').trim();
+      if(!k||used[k])return;
+      if((got[it.sec]||0)>=(quotas[it.sec]||0))return;
+      used[k]=1;got[it.sec]=(got[it.sec]||0)+1;it.marks=1;items.push(it);
+    });
+    if(items.length>=70&&writing)break;
+  }
+  if(items.length<70){ /* إكمال من أي قسم عند نقص قسم */
+    for(var r2=0;r2<8&&items.length<70;r2++)(origUnitTestPool(n)||[]).forEach(function(it){
+      if(items.length>=70||it.type==='writing')return;
+      var k=String(it.q||'').toLowerCase().replace(/\s+/g,' ').trim();
+      if(!k||used[k])return;used[k]=1;it.marks=1;items.push(it);
+    });
+  }
+  items=items.slice(0,70);
+  if(writing){writing.marks=10;items.push(writing);}
+  return items;
+}
+function key80(n){return 'e2027-uq80-'+n;}
+function load80(n){try{return JSON.parse(localStorage.getItem(key80(n))||'null');}catch(e){return null;}}
+function save80(st){try{localStorage.setItem(key80(st.n),JSON.stringify(st));}catch(e){}}
+function fmtLeft(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function isCorrect(it,given){
+  if(it.type==='mcq')return uqNorm(given)===uqNorm(it.correct);
+  var vals=Array.isArray(given)?given:[given], ok=vals.length>0;
+  vals.forEach(function(v,pi){
+    var accepted=((it.answers||[])[pi]||[]).map(uqNorm), val=uqNorm(v), good=accepted.indexOf(val)>=0;
+    if(!good&&it.type==='open'&&val.length>=2){
+      if(it.anyTitle)good=val.split(' ').length>=2;
+      else good=accepted.some(function(a){return a&&(a.indexOf(val)>=0||val.indexOf(a)>=0);});
+    }
+    if(!good)ok=false;
+  });
+  return ok;
+}
+window.unitQuizHtml=function(u){
+  return '<div class="uq"><div class="uq-head"><div><b>🎯 اختبار الوحدة '+u.n+' كاملة — 80 درجة</b></div></div>'
+    +'<div class="uq-body" id="uqbody-'+u.n+'"></div></div>'
+    +'<script>setTimeout(function(){if(window.uq80Render)uq80Render('+u.n+');},0)<\/script>';
+};
+window.startUnitQuiz=function(n){ /* إنشاء اختبار جديد: تختفي الحلول السابقة */
+  try{localStorage.removeItem(key80(n));}catch(e){}
+  var items=pool80(n);
+  var st={n:n,items:items,answers:{},startedAt:Date.now(),unlockAt:Date.now()+60*60*1000,finished:false,writingGrade:null};
+  save80(st);uq80Render(n);
+};
+window.uq80New=function(n){window.startUnitQuiz(n);};
+window.uq80Submit=function(n){var st=load80(n);if(!st)return;st.finished=true;save80(st);uq80Render(n);window.scrollTo(0,0);};
+window.uq80Grade=function(n,v){var st=load80(n);if(!st)return;st.writingGrade=v;save80(st);uq80Render(n);};
+window.uq80Render=function(n){
+  var box=document.getElementById('uqbody-'+n);if(!box)return;
+  var st=load80(n);
+  if(!st){box.innerHTML='<button class="btn-p" type="button" onclick="startUnitQuiz('+n+')">🎲 ابدأ اختبار الوحدة '+n+' — 80 درجة</button>';return;}
+  var unlocked=Date.now()>=st.unlockAt;
+  var total=st.items.reduce(function(a,x){return a+(x.marks||1);},0);
+  var head='<div class="uq80-head"><b>المجموع: '+total+' درجة</b>'
+    +(unlocked?'<span>✅ الحلول الكاملة ظاهرة الآن</span>':'<span>⏳ تظهر الحلول الكاملة بعد <b data-uq80-count>'+fmtLeft(st.unlockAt-Date.now())+'</b></span>')
+    +'<button class="btn-g" type="button" onclick="uq80New('+n+')">إنشاء اختبار جديد</button></div>';
+  var score=0,seenPassage={},lastSec='';
+  var body=st.items.map(function(it,i){
+    var given=st.answers[i], ok=it.type!=='writing'&&isCorrect(it,given);
+    if(unlocked&&ok)score+=it.marks||1;
+    var h='';
+    if(it.sec!==lastSec){lastSec=it.sec;h+='<h3 style="margin:14px 0 4px">'+esc2(it.sec)+'</h3>';}
+    if(it.passage&&!seenPassage[it.passage]){seenPassage[it.passage]=1;h+='<div class="qpass" dir="ltr" style="text-align:left;border:1px solid var(--bd,#ddd);border-radius:12px;padding:10px;margin:8px 0;line-height:1.7">'+esc2(it.passage)+'</div>';}
+    h+='<div class="uq80-item"><div class="qprog">السؤال '+(i+1)+' · '+(it.marks||1)+' درجة'+(it.src?' · '+esc2(it.src):'')+'</div>';
+    if(it.ins)h+='<p class="qins">'+esc2(it.ins)+'</p>';
+    if(it.type==='mcq'){
+      h+='<p class="qq" dir="auto">'+esc2(it.q)+'</p>'+it.opts.map(function(o){
+        return '<label style="display:block;margin:5px 0"><input type="radio" name="uq80-'+n+'-'+i+'" value="'+esc2(o)+'" data-uq80-i="'+i+'" '+(given===o?'checked':'')+(st.finished?' disabled':'')+'> <span dir="auto">'+esc2(o)+'</span></label>';
+      }).join('');
+    }else if(it.type==='writing'){
+      h+='<p class="qq" dir="auto">'+esc2(it.q)+'</p><textarea class="ix-writing" dir="ltr" data-uq80-i="'+i+'" placeholder="Write your composition here..." '+(st.finished?'disabled':'')+'>'+esc2(given||'')+'</textarea>';
+    }else{
+      var parts=String(it.q||'').split('____');
+      if(parts.length>1){
+        h+='<p class="qq" dir="ltr">'+parts.map(function(p,pi){
+          return esc2(p)+(pi<parts.length-1?'<input class="q3-in" dir="ltr" data-uq80-i="'+i+'" data-uq80-b="'+pi+'" value="'+esc2((Array.isArray(given)?given[pi]:'')||'')+'" '+(st.finished?'disabled':'')+'>':'');
+        }).join('')+'</p>';
+      }else{
+        h+='<p class="qq" dir="auto">'+esc2(it.q)+'</p><input class="q3-in" dir="ltr" data-uq80-i="'+i+'" value="'+esc2(given||'')+'" '+(st.finished?'disabled':'')+'>';
+      }
+    }
+    if(unlocked){
+      h+='<div class="uq80-sol"><b>الحل الكامل:</b> '
+        +(it.type==='writing'?'<pre class="wcard-model" dir="ltr">'+esc2(it.model||'')+'</pre>'
+          +'<p>قيّم إنشاءك من 10: '+[0,2,4,6,8,10].map(function(v){return '<button type="button" class="qo" onclick="uq80Grade('+n+','+v+')">'+v+'</button>';}).join(' ')+(st.writingGrade!=null?' · درجتك: '+st.writingGrade:'')+'</p>'
+          :'<span dir="auto">'+esc2(it.correct||'')+'</span> '+(ok?'✅':'❌'));
+      h+='</div>';
+    }
+    return h+'</div>';
+  }).join('');
+  if(unlocked&&st.writingGrade!=null)score+=st.writingGrade;
+  box.innerHTML=head
+    +(unlocked?'<p><b>نتيجتك: '+score+' / '+total+'</b>'+(st.writingGrade==null?' (دون درجة الإنشاء بعد)':'')+'</p>':'')
+    +body
+    +(!st.finished?'<button class="btn-p" type="button" onclick="uq80Submit('+n+')">تسليم الاختبار</button>'
+      :(!unlocked?'<p>تم التسليم. لا تصحيح الآن؛ تظهر الحلول الكاملة بعد انتهاء 60 دقيقة من بدء الاختبار.</p>':''));
+  box.querySelectorAll('[data-uq80-i]').forEach(function(el){
+    el.addEventListener('input',function(){
+      var s=load80(n);if(!s||s.finished)return;
+      var i=el.getAttribute('data-uq80-i'), b=el.getAttribute('data-uq80-b');
+      if(b!=null){var arr=Array.isArray(s.answers[i])?s.answers[i]:[];arr[Number(b)]=el.value;s.answers[i]=arr;}
+      else s.answers[i]=el.value;
+      save80(s);
+    });
+    el.addEventListener('change',function(){el.dispatchEvent(new Event('input'));});
+  });
+  if(!unlocked){
+    clearInterval(window.__uq80Int);
+    window.__uq80Int=setInterval(function(){
+      var s=load80(n), c=document.querySelector('[data-uq80-count]');
+      if(!s||!c){clearInterval(window.__uq80Int);return;}
+      if(Date.now()>=s.unlockAt){clearInterval(window.__uq80Int);uq80Render(n);}
+      else c.textContent=fmtLeft(s.unlockAt-Date.now());
+    },1000);
+  }
+};
+/* 6-11) مسح الواجهة: حذف بحث الوحدة/الرئيسية والبحث سفلياً، جداول أفقية، نصيحة دراسية */
+function scan140(){
+  document.querySelectorAll('.vv-nav [data-vv-nav="home"],.vv-nav [data-vv-nav="search"]').forEach(function(b){b.remove();});
+  document.querySelectorAll('button').forEach(function(b){
+    if(/بحث داخل الوحدة/.test(b.textContent||''))b.remove();
+  });
+  var timer=document.getElementById('unitTimerBox');if(timer)timer.remove();
+  document.querySelectorAll('#pb .bk-line,#pb .g-rule-line,#pb p,#pb li').forEach(function(el){
+    if(el.dataset.tip140)return;
+    var t=(el.textContent||'').trim();
+    if(t.indexOf('نصيحة دراسية')!==0)return;
+    el.dataset.tip140='1';
+    var body=t.replace(/^نصيحة دراسية\s*\/?\s*/,'');
+    el.classList.add('study-tip');
+    el.innerHTML='<h4>💡 نصيحة دراسية</h4><div class="study-tip-body" dir="auto">'+esc2(body)+'</div>';
+  });
+  /* بحث علوي: كل الوحدات أو الوحدة الحالية */
+  var pb=document.getElementById('pb');
+  if(pb&&typeof curSection!=='undefined'&&curSection==='search'&&!document.getElementById('searchScope140')){
+    var d=document.createElement('div');d.id='searchScope140';d.className='search-scope';
+    d.innerHTML='<button type="button" data-scope="all" class="'+(searchScope==='all'?'on':'')+'">كل الوحدات</button>'
+      +'<button type="button" data-scope="unit" class="'+(searchScope==='unit'?'on':'')+'">الوحدة الحالية'+(typeof curUnit!=='undefined'&&curUnit?' '+curUnit:'')+'</button>';
+    d.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+      searchScope=b.getAttribute('data-scope');
+      d.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+      applySearchScope();
+    };});
+    var title=pb.querySelector('h2.pt');if(title)title.after(d);else pb.insertBefore(d,pb.firstChild);
+  }
+  applySearchScope();
+}
+function applySearchScope(){
+  if(typeof curSection==='undefined'||curSection!=='search')return;
+  var unit=(typeof curUnit!=='undefined'&&curUnit)?curUnit:null;
+  document.querySelectorAll('#pb .ix-search-card').forEach(function(card){
+    if(searchScope!=='unit'||!unit){card.style.display='';return;}
+    var t=card.textContent||'';
+    card.style.display=(t.indexOf('Unit '+unit)>=0||t.indexOf('الوحدة '+unit)>=0)?'':'none';
+  });
+}
+function ready140(f){if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f);}
+ready140(function(){
+  scan140();
+  if(window.MutationObserver)new MutationObserver(function(){scan140();}).observe(document.body,{childList:true,subtree:true});
+});
+})();
+</script>
+
