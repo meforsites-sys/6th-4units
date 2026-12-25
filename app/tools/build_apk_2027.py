@@ -6,7 +6,7 @@ apksigner, with the existing app/release-2027.jks key (same key as the earlier a
 
     py app/tools/build_apk_2027.py
 """
-import io, os, re, sys, glob, shutil, subprocess, zipfile, tempfile
+import io, json, os, re, sys, glob, shutil, subprocess, zipfile, tempfile
 
 EXE = '.exe' if os.name == 'nt' else ''
 
@@ -21,11 +21,13 @@ TMP = os.path.join(os.environ.get('TEMP') or tempfile.gettempdir(), 'e2027build'
 KEYSTORE = os.path.join(APP, 'release-2027.jks')
 
 PKG = 'com.alshallah.english2027'
-MIN_SDK = 24
-TARGET_SDK = 34
-VERSION_CODE = 31
-VERSION_NAME = '1.22-test'
-OUT_NAME = 'English2027-Units1-4-Novel.apk'
+# الإصدار وSDK من VERSION.json وحده حتى لا تتقادم ثوابت مكتوبة هنا
+_VERSION = json.load(io.open(os.path.join(APP, 'VERSION.json'), encoding='utf-8'))
+MIN_SDK = int(_VERSION['min_sdk'])
+TARGET_SDK = int(_VERSION['target_sdk'])
+VERSION_CODE = int(_VERSION['version_code'])
+VERSION_NAME = _VERSION['version_name']
+OUT_NAME = _VERSION.get('apk_name', 'English2027-Units1-4-Novel.apk')
 # كلمة مرور مفتاح التوقيع تُقرأ من البيئة فقط — لا تُكتب في المستودع
 KS_PASS = os.environ.get('E2027_KS_PASS', '')
 KS_ALIAS = os.environ.get('E2027_KS_ALIAS', 'e2027')
@@ -200,6 +202,14 @@ def main():
     for line in badging.splitlines():
         if line.startswith('package:') or line.startswith('application-label') or line.startswith('sdkVersion'):
             print('      ', line.strip())
+    # حارس: غياب uses-sdk يجعل أندرويد يعامل التطبيق كهدف قديم جداً
+    # فيظهر تحذير «built for an older version» وصلاحيات ضمنية (تخزين/هاتف)
+    if ("sdkVersion:'%d'" % MIN_SDK) not in badging or \
+       ("targetSdkVersion:'%d'" % TARGET_SDK) not in badging:
+        die('APK missing uses-sdk (min/target) — refusing to ship')
+    if 'uses-permission' in badging:
+        die('APK unexpectedly requests permissions — refusing to ship')
+    print('      uses-sdk ok: min %d target %d, no permissions' % (MIN_SDK, TARGET_SDK))
 
     print('\nAPK :', final_apk)
     print('COPY:', root_copy)
