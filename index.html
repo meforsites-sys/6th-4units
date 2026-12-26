@@ -1521,7 +1521,7 @@ footer b{color:var(--tl);font-family:'Lato',sans-serif}
   <div class="bar-t">إنكليزي السادس الإعدادي<small>الوحدات ١–٤ والرواية · ٢٠٢٧</small></div>
   <button class="bb" onclick="showSection('search')" aria-label="بحث">🔍</button>
   <button class="bb theme-tt" id="themeToggle" onclick="toggleTheme()" aria-label="الوضع الليلي / النهاري" title="الوضع الليلي / النهاري"><span class="tt-ico">🌙</span></button>
-  <button class="home-tab" onclick="goHome()" aria-label="الرئيسية"><span class="ht-ico">⌂</span><span class="ht-lbl">الرئيسية</span></button>
+  <button class="fs-btn bar-fs" type="button" onclick="cycleFontScale()" aria-label="تغيير حجم الخط" title="حجم الخط">Aa</button><button class="home-tab" onclick="goHome()" aria-label="الرئيسية" title="الرئيسية"><span class="ht-ico">⌂</span></button>
 </div>
 <main>
   <div class="panel fu" id="contentPanel" hidden>
@@ -4132,11 +4132,11 @@ function rLit(){
  <button class="lit-subtab ${litView==='events'?'on':''}" onclick="sLV('events',this)">🕰️ الأحداث</button>
  <button class="lit-subtab ${litView==='review'?'on':''}" onclick="sLV('review',this)">🗂️ البطاقات</button>
  <button class="lit-subtab ${litView==='exercises'?'on':''}" onclick="sLV('exercises',this)">✍️ التمارين</button></div>`;
- if(litView==='exercises'){out.innerHTML=`<div class="lsec"><div class="lit-clean-title" dir="ltr">${title}</div>${renderLitPractice(litWork)}</div>`;return;}
+ if(litView==='exercises'){out.innerHTML=`${tabs}<div class="lsec"><div class="lit-clean-title" dir="ltr">${title}</div>${renderLitPractice(litWork)}</div>`;return;}
  const isEvents=litView==='events', isReview=litView==='review';
  const items=isReview?[...chars,...events]:isEvents?events:chars;
  const cards=items.map((item,idx)=>{const content=item.facts?`<ul>${item.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:`<p>${esc(item.d)}</p>`;
- return `<article class="lcard fu"><div class="lct">${isEvents?`<span class="lstep">${idx+1}</span>`:''}<div>${isReview?`<small class="lit-kind">${item.facts?'شخصية':'حدث'}</small>`:''}<b>${esc(item.name||item.t)}</b>${item.role?`<small>${esc(item.role)}</small>`:''}</div></div>${isReview?`<button class="rvbtn" onclick="const a=this.nextElementSibling;a.hidden=!a.hidden;this.textContent=a.hidden?'▶ اعرض التفاصيل':'▼ أخفِ التفاصيل'">▶ اعرض التفاصيل</button><div class="rvans" hidden>${content}</div>`:content}<div class="lsrc-box"><span>${esc(item.src||src)}</span></div></article>`;}).join('');
+ return `<article class="lcard fu"><div class="lct">${isEvents?`<span class="lstep">${idx+1}</span>`:''}<div>${isReview?`<small class="lit-kind">${item.facts?'شخصية':'حدث'}</small>`:''}<b>${esc(item.name||item.t)}</b>${item.role?`<small>${esc(item.role)}</small>`:''}</div></div>${isReview?`<button class="rvbtn" onclick="const a=this.nextElementSibling;a.hidden=!a.hidden;this.textContent=a.hidden?'▶ اعرض التفاصيل':'▼ أخفِ التفاصيل'">▶ اعرض التفاصيل</button><div class="rvans" hidden>${content}</div>`:content}${item.src?`<div class="lsrc-box"><span>${esc(item.src)}</span></div>`:``}</article>`;}).join('');
  out.innerHTML=`${tabs}<div class="lsec"><div class="lit-clean-title" dir="ltr">${title}</div><div class="lcards">${cards}</div></div>`;
 }
 
@@ -4873,6 +4873,22 @@ footer small{font-size:15px}
 #stSettings button{border:0;border-radius:10px;padding:10px 14px;background:var(--tl,#1663e0);color:#fff;font:800 14px inherit;cursor:pointer}
 #stSettings small{width:100%;color:var(--mu,#66788f);font-size:13px}
 .voice-lang-btn{border:1px solid var(--bd,#dfeae7);background:var(--wh,#fff);border-radius:999px;padding:6px 10px;font:800 13px inherit;cursor:pointer;margin-inline-start:6px}
+</style>
+<style id="topbar-v142">
+/* شريط علوي واحد مدمج: لا صف مسار، لا تكرار «الرئيسية»، لا فراغ */
+.pnav{display:none!important}
+.bar{position:fixed!important;top:0;right:0;left:0;z-index:950;height:48px!important;min-height:48px!important;padding:5px 10px!important;gap:6px!important;display:flex!important;align-items:center!important;background:linear-gradient(120deg,#07303b,#0b7a6e 55%,#2f5fc0)!important;box-shadow:0 4px 16px rgba(7,48,59,.25)!important}
+.bar .logo{width:36px!important;height:36px!important;min-width:36px!important;border-radius:10px!important;display:grid!important;place-items:center!important;font-size:14px!important;flex:none!important}
+.bar-t{flex:1!important;min-width:0!important;color:#fff!important;font-size:15px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.bar-t small{display:none!important}
+.bar .bb,.bar .home-tab,.bar .bar-fs{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.16)!important;color:#fff!important;display:grid!important;place-items:center!important;font-size:16px!important;flex:none!important;cursor:pointer}
+.bar .bar-fs{font-size:13px!important;font-weight:800!important}
+.bar .fs-lv{display:none!important}
+main{padding-top:56px!important}
+.panel{padding-top:2px!important;margin-top:0!important}
+#pb>h2.pt{margin-top:2px!important}
+html[data-theme="dark"] .bar{background:linear-gradient(120deg,#04181f,#075e55 55%,#1d3f7d)!important}
+@media(max-width:380px){.bar-t{font-size:13.5px!important}.bar{gap:4px!important;padding-inline:6px!important}}
 </style>
 </body>
 </html>
@@ -6494,15 +6510,18 @@ window.showSection=function(key){
   if(key==='home'){window.goHome();return;}
   if(key!=='literature')litOpen=false;
   if(key==='literature'&&!litOpen){
-    origShowSection('literature');
-    var pb=document.getElementById('pb');
+    try{curSection='literature';}catch(e){}
+    var panel=document.getElementById('contentPanel'),pb=document.getElementById('pb'),bc=document.getElementById('bc');
+    if(bc)bc.textContent='الأدب';
+    if(panel){panel.hidden=false;panel.style.opacity='';panel.style.transform='';}
     if(pb)pb.innerHTML='<h2 class="pt fu">الأدب</h2><button type="button" class="lit-only-card fu" id="litOnlyCard"><b dir="ltr">Pride and Prejudice</b><small>الرواية · اضغط لعرض التفاصيل والشخصيات والقصة والتمارين</small></button>';
     var c=document.getElementById('litOnlyCard');
     if(c)c.onclick=function(){litOpen=true;window.showSection('literature');};
+    window.scrollTo(0,0);
     return;
   }
   origShowSection(key);
-  if(key==='literature'&&litOpen&&typeof sLV==='function')setTimeout(function(){sLV('texts');},30);
+  if(key==='literature'&&litOpen&&typeof sLV==='function')setTimeout(function(){sLV('texts');},280);
 };
 /* 3) إرشاد كتابة الإنشاء داخل البطاقة قبل المطلوب */
 var GUIDES=[
