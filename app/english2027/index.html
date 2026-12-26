@@ -4890,6 +4890,147 @@ main{padding-top:56px!important}
 html[data-theme="dark"] .bar{background:linear-gradient(120deg,#04181f,#075e55 55%,#1d3f7d)!important}
 @media(max-width:380px){.bar-t{font-size:13.5px!important}.bar{gap:4px!important;padding-inline:6px!important}}
 </style>
+
+<style id="lit-ex-list-style">
+.lit-ex-list-wrap{padding-bottom:110px}
+.lit-ex-group{margin:0 0 26px}
+.lit-ex-head{font-size:21px;font-weight:900;color:var(--ink);margin:14px 2px 2px;text-align:right}
+.lit-ex-inst{color:var(--mu);font-size:15px;margin:0 2px 10px;text-align:right}
+.lit-ex-box{background:var(--wh);border:1px solid var(--bd);border-radius:18px;padding:8px 18px 4px;box-shadow:0 4px 16px rgba(20,40,80,.06)}
+.lit-ex-item{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:16px 0 14px;border-bottom:1px solid var(--bd)}
+.lit-ex-item:last-child{border-bottom:0}
+.lit-ex-num{width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:17px;margin-top:2px}
+.lit-ex-q{font-weight:800;font-size:17px;line-height:1.65;color:var(--ink);text-align:right;white-space:pre-wrap}
+.lit-ex-tr{color:var(--mu);font-size:15px;line-height:1.8;text-align:right;margin:3px 0 10px}
+.lit-ex-input{width:100%;min-height:62px;border:1.5px solid var(--bd);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--wh);color:var(--ink);box-sizing:border-box;resize:vertical}
+.lit-ex-input:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.lit-ex-input.ix-correct{border-color:#159447!important;background:#effaf2!important}
+.lit-ex-input.ix-wrong{border-color:#d63e42!important;background:#fff2f2!important}
+.lit-ex-opts{display:grid;gap:8px}
+.lit-ex-opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--bd);border-radius:13px;padding:11px 13px;cursor:pointer;text-align:left}
+.lit-ex-opt input{margin-top:4px;accent-color:#0f766e;width:18px;height:18px}
+.lit-ex-opt.ix-correct{border-color:#159447;background:#effaf2}
+.lit-ex-opt.ix-wrong{border-color:#d63e42;background:#fff2f2}
+.lit-ex-show{background:none;border:0;color:#0f766e;font:800 16px inherit;cursor:pointer;padding:10px 2px 2px;display:block;margin-inline-start:auto}
+.lit-ex-answer{margin-top:8px;padding:12px 14px;border-radius:13px;background:#edf7f5;border:1px solid #b9ddd7;line-height:1.85;color:#123}
+html[data-theme="dark"] .lit-ex-answer{background:#0f262c;color:var(--ink)}
+.lit-ex-answer p{margin:3px 0;white-space:pre-wrap}
+.lit-ex-feedback{font-weight:800;margin-top:8px;text-align:right}
+.lit-ex-feedback.correct{color:#159447}.lit-ex-feedback.wrong{color:#d63e42}.lit-ex-feedback.pending{color:var(--mu)}
+.lit-ex-src{display:block;color:var(--mu);font-size:11.5px;margin-top:7px;text-align:right}
+.lit-ex-shared{border:1.5px dashed var(--bd);border-radius:13px;padding:10px 14px;margin-bottom:6px;line-height:1.9}
+.lit-ex-order-row{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:7px 0}
+.lit-ex-order-row input{min-height:48px;text-align:center}
+.lit-ex-fixed{position:fixed;left:16px;right:16px;bottom:92px;z-index:70;background:#0b5f59;color:#fff;border:0;border-radius:16px;min-height:58px;font:900 19px inherit;cursor:pointer;box-shadow:0 8px 24px rgba(11,95,89,.35)}
+.lit-ex-score{display:block;text-align:center;font-weight:900;margin:10px 0;color:var(--ink)}
+</style>
+<script id="lit-ex-list-script">
+(function(){
+var LIT_TR = {"1-A-1": "السيد بينغلي يرغب بالسكن في منزل عائلة بينيت", "1-A-2": "السيد بينيت يغار من السيدة بينيت والسيد بينغلي", "1-A-3": "السيد بينيت يرغب بزيارة السيد بينغلي", "1-A-4": "السيدة بينيت تعتقد أن السيد بينيت يفضل ليزي على بناتهما الأخريات", "1-A-5": "السيدة بينيت غالبًا ما تفقد صبرها على السيد بينيت", "1-A-6": "السيد بينيت يزور 20 رجلًا في الحي", "1-B-1": "كم يكسب السيد بينغلي سنويًا؟", "1-B-2": "لماذا يُعدّ وصول السيد بينغلي أمرًا جيدًا لفتيات بينيت؟", "1-B-3": "لماذا يعتقد السيد بينيت أن السيد بينغلي قد يُعجب بالسيدة بينيت أكثر من غيرها؟", "1-B-4": "ما رأي السيد بينيت في النساء اللواتي يتخلين عن التفكير في جمالهن؟", "1-B-5": "لماذا يُثير فضول السير ويليام والليدي لوكاس رغبة زيارة السيد بينغلي؟", "1-B-6": "لماذا تريد السيدة بينيت أن يزور السيد بينيت السيد بينغلي؟", "1-B-7": "لماذا يعتقد السيد بينيت أن ليزي مختلفة عن أخواتها؟", "1-C-1": "مبلغ كبير من المال", "1-C-2": "شيء لديه فرصة جيدة للحدوث", "1-C-3": "بالغ", "1-C-4": "غير عادي", "1-C-5": "يفكر في", "1-C-6": "معاملة شخص بشكل غير عادل على نحو أفضل من الآخرين", "1-C-7": "ودود", "1-C-8": "يشير إلى", "1-D-1": "السيدة بينيت تريد تزويج بناتها من أجل ____", "1-D-2": "من غير ____ أن يزور السيد بينيت السيد بينغلي", "1-D-3": "تعتقد السيدة بينيت أن السيد بينيت ____ ليزي", "1-D-4": "يريد السيد بينيت أن ____ ليزي للسيد بينغلي", "1-D-5": "بنات بينيت الخمس جميعهن ____", "1-D-6": "زيارة السير ويليام والليدي لوكاس لجار جديد أمرٌ ____", "1-D-7": "السيد بينيت ____", "1-D-8": "تريد السيدة بينيت أن ____ السيد بينيت جين وليديا أيضًا بعين الاعتبار", "2-A-1": "لماذا لا يريد السيد دارسي الرقص؟ a. لا يحب النساء في الغرفة b. يعرف شريكته جيدًا c. هو مخطوب لأخت السيد بينغلي", "2-A-2": "من يعتقد دارسي أنها الجميلة في الغرفة؟ a. إليزابيث b. ليديا c. جين", "2-A-3": "كيف كان رد فعل إليزابيث على تعليق السيد دارسي؟ a. شعرت بالسخرية b. وجدته مضحكًا c. وجدته ودودًا للغاية", "2-A-4": "ما رأي السيدة بينيت في السيد بينغلي؟ a. كانت فضولية b. كانت مسرورة c. شعرت بخيبة أمل", "2-A-5": "ما رأي السيدة بينيت في السيد دارسي؟ a. اعتقدت أنه ليس وسيمًا b. اعتقدت أنه رائع c. اعتقدت أنه مغرور جدًا", "2-B-1": "كلتا الأختين بينغلي متزوجتان", "2-B-2": "يعتقد السيد بينغلي أن السيد دارسي صعب الإرضاء", "2-B-3": "يعتقد السيد بينغلي أن إليزابيث جميلة", "2-B-4": "يعتقد السيد دارسي أن إليزابيث هي الفتاة الجميلة الوحيدة في الغرفة", "2-B-5": "وجدت إليزابيث السيد دارسي مفعمًا بالحيوية ومرحًا", "2-B-6": "رقص السيد بينغلي مع جميع الفتيات مرتين", "2-B-7": "رأت السيدة بينيت أن السيد دارسي رائع", "2-C-1": "عدد جيد من", "2-C-2": "مساعدة شخصين على الالتقاء", "2-C-3": "بطريقة وقحة، ليس دافئًا جدًا", "2-C-4": "مليء بالطاقة", "2-C-5": "مطلوب، محبوب", "2-C-6": "فاخر", "2-C-7": "فستان", "2-D-1": "رقص مع جين مرتين", "2-D-2": "لم يحضر الحفلة", "2-D-3": "اعتبر الحفلة مضيعة للوقت", "2-D-4": "كانت مهتمة بفساتن النساء", "2-D-5": "ضحكت مع أصدقائها على دارسي", "3-A-1": "رتّب الأحداث: السيد دارسي يثني على عيني إليزابيث؛ إليزابيث تذهب لزيارة أختها المريضة؛ الأخوات بينغلي يتحدثن عن ملابس إليزابيث الموحلة؛ لويسا تتحدث عن الطبقة الاجتماعية لعائلة بينيت؛ كارولاين تذكر أخت السيد دارسي", "3-B-1": "السيد بينغلي", "3-B-2": "السيد دارسي", "3-B-3": "السيدة (لويسا) هيرست", "3-B-4": "كارولاين", "3-C-1": "لماذا تُحب إليزابيث السيد بينغلي فقط؟", "3-C-2": "لماذا تُطلق كارولاين على إليزابيث لقب \"مُشاة ماهرة\"؟", "3-C-3": "لماذا كانت شقيقات بينغلي قلقات بشأن مظهر إليزابيث؟", "3-C-4": "لماذا تقلق كارولاين بشأن رأي السيد دارسي في إليزابيث؟", "3-C-5": "ماذا تعني لويسا بـ \"أب وأم بهذا القدر\" و\"علاقاتهما المتدنية\"؟", "3-D-1": "الخوف", "3-D-2": "الغياب", "3-D-3": "الفوضى", "3-D-4": "عدم الاهتمام كثيرًا", "3-D-5": "الكثير جدًا", "4-A-1": "لم يترك والد السيد دارسي شيئًا لابنه الروحي", "4-A-2": "يريد السيد ويكهام تشويه سمعة السيد دارسي علنًا", "4-A-3": "تعتقد إليزابيث أن السيد ويكهام رجل صالح", "4-A-4": "يعتقد السيد ويكهام أن السيد دارسي يغار منه", "4-A-5": "لم يكن السيد ويكهام والسيد دارسي مقربين قط", "4-A-6": "لم تعتقد إليزابيث أن السيد دارسي يمكن أن يكون بهذه القسوة", "4-B-1": "لماذا لم يتمكن السيد ويكهام من طلب استشارة قانونية؟", "4-B-2": "لماذا يعتقد السيد ويكهام أن السيد دارسي اختار الشك في الوصية؟", "4-B-3": "كم عمر السيد ويكهام الآن؟", "4-B-4": "ما رأي السيد ويكهام في نفسه والسيد دارسي؟", "4-B-5": "لماذا لا يُسيء السيد ويكهام إلى السيد دارسي علنًا؟", "4-B-6": "ما رأي إليزابيث في السيد ويكهام بعد أن أخبرها بما حدث؟", "4-C-1": "قريب جدًا من شخص ما", "4-C-2": "مال أو ممتلكات من شخص متوفى", "4-C-3": "لوم شخص ما على شيء ما", "4-C-4": "شيء غير عادل", "4-C-5": "إغضاب شخص ما", "4-C-6": "شرير", "4-C-7": "فكر", "4-D-1": "____ إليزابيث السيد دارسي بالقسوة", "4-D-2": "يقول السيد ويكهام إنه لم تكن لديه أي نية ____", "4-D-3": "تفاجأت إليزابيث بتجاهلهم شروط ____", "4-D-4": "لم يكن والد السيد دارسي ____ بابنه بنفس القدر", "4-D-5": "كان السيد دارسي ____ إليزابيث كثيرًا", "4-D-6": "احتاجت إليزابيث لبعض الوقت لـ____", "4-D-7": "لا يستطيع السيد ويكهام تذكر أي شيء فعله ليستحق هذا ____", "5-A-1": "لماذا تكره إليزابيث السيد دارسي بشدة؟ a. بسبب كل ما قاله وسمعت عنه b. فقط بسبب طريقة معاملته للسيد ويكهام c. لأنه أساء إلى علاقاتها الأدنى", "5-A-2": "السيد دارسي a. يعتقد أن إليزابيث تكذب عليه b. يعتقد أن إليزابيث مغرورة جدًا c. سعيد لأنه وقع في حب إليزابيث", "5-A-3": "في أي ظروف كانت إليزابيث لتقبل عرض السيد دارسي للزواج؟ a. لو لم يسرق ميراث السيد ويكهام b. لو لم يُهِن عائلتها c. لم يكن هناك ما يمكنه فعله", "5-A-4": "في نهاية المحادثة، السيد دارسي a. يتمنى أن تفهم إليزابيث مشاعره b. يتمنى لإليزابيث كل التوفيق c. يلوم إليزابيث على إضاعة الكثير من وقته", "5-B-1": "يعتقد السيد دارسي أن السيد ويكهام قد عانى كثيرًا", "5-B-2": "يعتقد السيد دارسي أن إليزابيث رفضته لأنه أهان كبرياءها", "5-B-3": "كانت إليزابيث قلقة بشأن رفض السيد دارسي", "5-B-4": "وجدت إليزابيث أن السيد دارسي وقح منذ لقائهما", "5-B-5": "لم تكره إليزابيث دارسي إلا بعد أن علمت بأمر جين وويكهام", "5-B-6": "تعتقد إليزابيث أن السيد دارسي لا يكترث لمشاعر الآخرين", "5-B-7": "تقول إليزابيث إن السيد دارسي أخذ الكثير من وقتها", "5-C-1": "لماذا احمرّ وجه السيد دارسي عندما سمع إليزابيث تتحدث عن السيد ويكهام؟", "5-C-2": "لماذا قال السيد دارسي إن مصائب السيد ويكهام كانت عظيمة؟", "5-C-3": "لماذا تلوم إليزابيث السيد دارسي على مصائب السيد ويكهام؟", "5-C-4": "ما رأي السيد دارسي في مشاعره تجاه إليزابيث؟", "5-C-5": "ما رأي إليزابيث في السيد دارسي بعد شهر واحد فقط من معرفته؟", "5-D-1": "كراهية", "5-D-2": "أُعلن عن شيء", "5-D-3": "أخطاء، جانب سيء من شخصية شخص ما", "5-D-4": "مُنع من فعل شيء", "5-D-5": "يبذل جهدًا كبيرًا", "5-D-6": "طريقة كلام شخص ما", "6-A-1": "رتّب الأحداث حسب حدوثها: اعترفت إليزابيث بأن مشاعرها قد تغيّرت؛ قالت إليزابيث إنها لا تمانع التحدث بسوء عن السيد دارسي أمام عائلته؛ اعترف السيد دارسي بأنه يكره نفسه بسبب سلوكه؛ سأل السيد دارسي إليزابيث إن كانت تشعر بنفس الشعور الذي كانت تشعر به سابقًا؛ قال السيد دارسي إن رد فعل إليزابيث على عمته أعاد إليه الأمل", "6-B-1": "ماذا يعني السيد دارسي بقوله \"أنت كريمة جدًا على أن تلعبي بمشاعري\"؟", "6-B-2": "ماذا يعني السيد دارسي بقوله \"كلمة واحدة منك ستسكتني إلى الأبد في هذا الموضوع\"؟", "6-B-3": "لماذا رد إليزابيث جعل السيد دارسي سعيدًا؟", "6-B-4": "لماذا لا تنظر إليزابيث إلى عيني السيد دارسي؟", "6-B-5": "كيف جعلت زيارة السيدة كاثرين السيد دارسي يشعر؟", "6-B-6": "من تشعر إليزابيث بأنه المسؤول الرئيسي عن خلافاتهما؟", "6-C-1": "لطيف، كريم", "6-C-2": "بوضوح", "6-C-3": "الوقت", "6-C-4": "يستحق الكثير", "6-C-5": "بدون حظ", "6-C-6": "يناقش، يتشاجر", "6-D-1": "يعتقد السيد دارسي أن رأي إليزابيث ____", "6-D-2": "يشعر السيد دارسي بالحرج من تصرفاته خلال تلك ____", "6-D-3": "____ لليدي كاثرين، تغيرت مشاعر إليزابيث تجاه السيد دارسي", "6-D-4": "اعتقدت إليزابيث أن السيد دارسي كان ____ جدًا بدفعه للسيد ويكهام للزواج من ليديا", "6-D-5": "كان السيد دارسي وإليزابيث ____ كثيرًا في بداية علاقتهما", "6-D-6": "تحدثت الليدي كاثرين عن مشاعرها تجاه علاقة السيد دارسي وإليزابيث بـ____"};
+function escL(x){return String(x??'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function itemHtml(g,it,shared){
+ var answer=String(it.answer??'');
+ var tr=LIT_TR[g.section+'-'+g.letter+'-'+it.number]||'';
+ var tf=/^(صح|خطأ|true|false)$/i.test(answer);
+ var choice=/^\s*[a-f]\s*[.—-]/i.test(answer)&&/\ba\.\s/.test(it.question);
+ var ordering=/رتّب/.test(g.title||'');
+ var matching=/طابِق|مطابق/.test(g.title||'');
+ var control='';
+ if(ordering){
+   var parts=it.question.replace(/^Put the events in (the )?order( they happened)?:\s*/i,'').split(/;\s*/);
+   control='<div class="lit-ex-order" dir="ltr">'+parts.map(function(p,i){
+     return '<div class="lit-ex-order-row"><input class="lit-ex-input lit-ex-order-in" type="number" min="1" max="'+parts.length+'" placeholder="الترتيب" aria-label="ترتيب الحدث '+(i+1)+'"><span class="lit-ex-q" style="text-align:left">'+(i+1)+'. '+escL(p.replace(/\.$/,''))+'.</span></div>';
+   }).join('')+'</div><div class="lit-ex-tr">اكتب رقم الترتيب الصحيح بجانب كل حدث.</div>';
+ } else if(tf){
+   var vals=/^(true|false)$/i.test(answer)?['True','False']:['صح','خطأ'];
+   control='<div class="lit-ex-opts" dir="ltr">'
+     +'<label class="lit-ex-opt"><input type="radio" name="lit-'+g.section+g.letter+it.number+'" class="lit-ex-radio" value="'+vals[0]+'"><span>True / صح</span></label>'
+     +'<label class="lit-ex-opt"><input type="radio" name="lit-'+g.section+g.letter+it.number+'" class="lit-ex-radio" value="'+vals[1]+'"><span>False / خطأ</span></label></div>';
+ } else if(choice){
+   var m=it.question.match(/^([\s\S]*?)\s+a\.\s+([\s\S]*?)\s+b\.\s+([\s\S]*?)(?:\s+c\.\s+([\s\S]*?))?(?:\s+d\.\s+([\s\S]*))?$/);
+   if(m){
+     var letters=['a','b','c','d'];
+     control='<div class="lit-ex-opts" dir="ltr">'+letters.map(function(L,i){
+       if(!m[i+2])return '';
+       return '<label class="lit-ex-opt"><input type="radio" name="lit-'+g.section+g.letter+it.number+'" class="lit-ex-radio" value="'+L+'. '+escL(m[i+2].trim())+'"><span><b>'+L+'.</b> '+escL(m[i+2].trim())+'</span></label>';
+     }).join('')+'</div>';
+     it={number:it.number,question:m[1].trim(),answer:it.answer,reason:it.reason,review:it.review,page:it.page};
+   }
+ }
+ if(!control){
+   if(matching){
+     control='<select class="lit-ex-input lit-ex-field" dir="ltr" aria-label="اختر النهاية المطابقة"><option value="">اختر الحرف المطابق</option>'+shared.map(function(s){return '<option value="'+escL(s)+'">'+escL(s)+'</option>';}).join('')+'</select>';
+   } else {
+     control='<textarea class="lit-ex-input lit-ex-field" rows="2" placeholder="اكتب إجابتك هنا" aria-label="إجابة السؤال '+it.number+'"></textarea>';
+   }
+ }
+ return '<div class="ix-lit-item lit-ex-item" data-answer="'+escL(answer)+'" data-review="'+escL(it.review||'')+'">'
+  +'<div class="lit-ex-num">'+it.number+'</div><div>'
+  +'<div class="lit-ex-q" dir="auto">'+escL(it.question)+'</div>'
+  +(tr?'<div class="lit-ex-tr">'+escL(tr)+'</div>':'')
+  +control
+  +'<button type="button" class="lit-ex-show">إظهار الحل</button>'
+  +'<div class="lit-ex-feedback ix-feedback" aria-live="polite"></div>'
+  +'<div class="lit-ex-answer ix-lit-answer" hidden><strong>الحل:</strong><p dir="auto">'+escL(answer)+'</p>'
+  +(it.reason?'<p>'+escL(it.reason)+'</p>':'')
+  +(it.review?'<p>تنبيه مراجعة: '+escL(it.review)+'</p>':'')+'</div>'
+  +'<small class="lit-ex-src">المصدر: كتاب النشاط ص '+it.page+'</small>'
+  +'</div></div>';
+}
+window.renderLitPractice=function(workFilter,sectionFilter){
+ var groups=LIT_EXERCISES.filter(function(g){return g.work==='Pride and Prejudice'&&(!sectionFilter||g.section===sectionFilter);});
+ var html=groups.map(function(g){
+   var shared=/طابِق|مطابق/.test(g.title||'')?g.items.map(function(it){return String(it.answer);}).sort():[];
+   var sharedHtml=shared.length?'<div class="lit-ex-shared" dir="ltr">'+shared.map(function(s){return '<div>'+escL(s)+'</div>';}).join('')+'</div>':'';
+   return '<section class="lit-ex-group"><h3 class="lit-ex-head" dir="ltr">Section '+g.section+' — Exercise '+g.letter+'</h3>'
+    +'<p class="lit-ex-inst">'+escL(g.title||'')+'</p>'
+    +'<div class="lit-ex-box">'+sharedHtml+g.items.map(function(it){return itemHtml(g,it,shared);}).join('')+'</div></section>';
+ }).join('');
+ return '<div class="lit-ex-list-wrap">'+html
+  +'<span class="lit-ex-score" role="status"></span>'
+  +'<button type="button" class="lit-ex-fixed" id="litExCheckAll">صحّح إجاباتي</button></div>';
+};
+document.addEventListener('click',function(ev){
+ var sh=ev.target.closest('.lit-ex-show'); if(sh){var box=sh.closest('.lit-ex-item').querySelector('.lit-ex-answer'); box.hidden=!box.hidden; sh.textContent=box.hidden?'إظهار الحل':'إخفاء الحل'; return;}
+ var btn=ev.target.closest('#litExCheckAll'); if(!btn)return;
+ var wrap=btn.closest('.lit-ex-list-wrap'); var answered=0,correct=0;
+ wrap.querySelectorAll('.lit-ex-item').forEach(function(item){
+   var answer=item.dataset.answer||''; var fb=item.querySelector('.ix-feedback');
+   var orderIns=item.querySelectorAll('.lit-ex-order-in');
+   var value='';
+   if(orderIns.length){
+     var vals=[...orderIns].map(function(x){return x.value.trim();});
+     if(vals.some(function(v){return v;})){
+       answered++;
+       var ok=vals.join(', ')===answer.replace(/\s+/g,' ').trim()||vals.join(',')===answer.replace(/\s/g,'');
+       if(ok)correct++;
+       orderIns.forEach(function(x){x.classList.remove('ix-correct','ix-wrong');x.classList.add(ok?'ix-correct':'ix-wrong');});
+       fb.textContent=ok?'✓ إجابة صحيحة':'✕ إجابة غير صحيحة — حاول مرة أخرى أو اضغط إظهار الحل.';
+       fb.className='lit-ex-feedback ix-feedback '+(ok?'correct':'wrong');
+     } else {fb.textContent='';}
+     return;
+   }
+   var radio=item.querySelector('.lit-ex-radio:checked');
+   var field=item.querySelector('.lit-ex-field');
+   value=radio?radio.value:(field?field.value:'');
+   item.querySelectorAll('.lit-ex-opt').forEach(function(o){o.classList.remove('ix-correct','ix-wrong');});
+   if(field)field.classList.remove('ix-correct','ix-wrong');
+   if(!String(value).trim()){fb.textContent='';return;}
+   answered++;
+   var ok=(typeof litMatches==='function')?litMatches(value,answer):String(value).trim().toLowerCase()===answer.trim().toLowerCase();
+   if(ok)correct++;
+   if(radio)radio.closest('.lit-ex-opt').classList.add(ok?'ix-correct':'ix-wrong');
+   if(field)field.classList.add(ok?'ix-correct':'ix-wrong');
+   fb.textContent=ok?'✓ إجابة صحيحة':'✕ إجابة غير صحيحة — حاول مرة أخرى أو اضغط إظهار الحل.';
+   fb.className='lit-ex-feedback ix-feedback '+(ok?'correct':'wrong');
+ });
+ var score=wrap.querySelector('.lit-ex-score');
+ score.textContent=answered?('صحّحت '+answered+' سؤالاً: '+correct+' صحيحة.'):'حلّ سؤالاً واحداً على الأقل ثم اضغط صحّح إجاباتي.';
+ score.scrollIntoView({behavior:'smooth',block:'center'});
+});
+})();
+</script>
+
 </body>
 </html>
 

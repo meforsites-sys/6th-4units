@@ -1,6 +1,6 @@
 {
-  "version_name": "1.42-test",
-  "version_code": 51,
+  "version_name": "1.43-test",
+  "version_code": 52,
   "package": "com.alshallah.english2027",
   "min_sdk": 24,
   "target_sdk": 34,
